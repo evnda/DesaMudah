@@ -1,55 +1,284 @@
 
 {% extends 'base.html' %}
 
-{% block title %}Semua Pengajuan - Admin DesaMudah{% endblock %}
+{% block title %}Pengelolaan Pengajuan - Admin DesaMudah{% endblock %}
 
 {% block content %}
 
-<div class="form-card">
 
-    <h2>Pengelolaan Pengajuan Masyarakat</h2>
-    <p>Kelola dan pantau seluruh pengajuan layanan masyarakat DesaMudah.</p>
+<style>
+    .pengajuan-container {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 28px;
+        color: #304b38;
+    }
 
-    <h3>Kategori Pengajuan</h3>
+    .pengajuan-header {
+        margin-bottom: 30px;
+    }
 
-    <div class="layanan-item">
-        <a href="{{ url_for('admin_pengajuan') }}">
-            Semua Pengajuan
-        </a>
-        <br><br>
+    .pengajuan-header h2 {
+        color: #31583c;
+        margin: 0 0 8px;
+        font-size: 25px;
+    }
 
-        <a href="{{ url_for('admin_pengajuan', status='menunggu_verifikasi') }}">
-            Pengajuan Baru
-        </a>
-        <br><br>
+    .pengajuan-header p {
+        color: #788675;
+        margin: 0;
+        line-height: 1.6;
+    }
 
-        <a href="{{ url_for('admin_pengajuan', status='menunggu_persetujuan') }}">
-            Menunggu Persetujuan Kepala Desa
-        </a>
-        <br><br>
+    /* Filter kategori */
+    .filter-section {
+        margin: 25px 0;
+    }
 
-        <a href="{{ url_for('admin_pengajuan', status='sedang_diproses') }}">
-            Sedang Diproses
-        </a>
-        <br><br>
+    .filter-section h3 {
+        color: #31583c;
+        margin-bottom: 5px;
+    }
 
-        <a href="{{ url_for('admin_pengajuan', status='selesai') }}">
-            Pengajuan Selesai
-        </a>
-        <br><br>
+    .filter-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+    }
 
-        <a href="{{ url_for('admin_pengajuan', status='perlu_perbaikan') }}">
-            Perlu Perbaikan
-        </a>
-        <br><br>
+    .filter-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 11px 15px;
+        border: 1px solid #dce7d8;
+        border-radius: 11px;
+        background: #fff;
+        color: #45634a;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: .2s;
+    }
 
-        <a href="{{ url_for('admin_pengajuan', status='ditolak') }}">
-            Ditolak
-        </a>
+    .filter-btn:hover,
+    .filter-btn.active {
+        background: #527b55;
+        color: white;
+        border-color: #527b55;
+    }
+
+    .filter-count {
+        background: #eaf1e4;
+        color: #31583c;
+        padding: 3px 8px;
+        border-radius: 20px;
+        font-size: 11px;
+    }
+
+    .filter-btn.active .filter-count {
+        background: white;
+        color: #31583c;
+    }
+
+    /* Judul tabel */
+    .list-heading {
+        margin-top: 30px;
+        margin-bottom: 18px;
+    }
+
+    .list-heading h3 {
+        color: #31583c;
+        margin: 0 0 7px;
+    }
+
+    .list-heading p {
+        color: #788675;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    /* Tabel */
+    .table-wrapper {
+        overflow-x: auto;
+        margin-top: 15px;
+        border: 1px solid #e8eee4;
+        border-radius: 14px;
+        background: white;
+    }
+
+    .pengajuan-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 850px;
+    }
+
+    .pengajuan-table th {
+        background: #eaf1e4;
+        color: #31583c;
+        padding: 16px;
+        text-align: left;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .pengajuan-table td {
+        padding: 16px;
+        border-bottom: 1px solid #edf0e9;
+        font-size: 13px;
+        color: #526354;
+        vertical-align: middle;
+    }
+
+    .pengajuan-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .pengajuan-table tbody tr:hover {
+        background: #fafcf8;
+    }
+
+    /* Badge status */
+    .status-badge {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .status-perlu_perbaikan {
+        background: #fff3d6;
+        color: #9a6b16;
+    }
+
+    .status-ditolak {
+        background: #fde2e4;
+        color: #b54755;
+    }
+
+    .status-selesai {
+        background: #e3f1e5;
+        color: #3f7548;
+    }
+
+    .status-menunggu_verifikasi {
+        background: #e5efff;
+        color: #426b9c;
+    }
+
+    .status-menunggu_persetujuan {
+        background: #eee8fa;
+        color: #7255a0;
+    }
+
+    .status-sedang_diproses {
+        background: #e0f2f1;
+        color: #36766f;
+    }
+
+    /* Tombol aksi */
+    .aksi-link {
+        display: inline-block;
+        padding: 9px 13px;
+        background: #eaf1e4;
+        color: #31583c;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: .2s;
+    }
+
+    .aksi-link:hover {
+        background: #527b55;
+        color: white;
+    }
+
+    /* Kondisi kosong */
+    .empty-state {
+        text-align: center;
+        padding: 45px 20px;
+        color: #788675;
+        background: #fafcf8;
+        border: 1px dashed #dce7d8;
+        border-radius: 14px;
+        margin-top: 20px;
+    }
+
+    .empty-state h3 {
+        color: #31583c;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 25px;
+        color: #527b55;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .back-link:hover {
+        color: #31583c;
+    }
+
+    @media (max-width: 600px) {
+        .pengajuan-container {
+            padding: 18px;
+        }
+
+        .pengajuan-header h2 {
+            font-size: 21px;
+        }
+
+        .filter-buttons {
+            gap: 8px;
+        }
+
+        .filter-btn {
+            font-size: 12px;
+            padding: 9px 11px;
+        }
+    }
+</style>
+
+<div class="form-card pengajuan-container">
+
+    <div class="pengajuan-header">
+        <h2>Pengelolaan Pengajuan Masyarakat</h2>
+        <p>Kelola dan pantau seluruh pengajuan layanan masyarakat DesaMudah.</p>
+    </div>
+
+    <div class="filter-section">
+        <h3>Kategori Pengajuan</h3>
+
+        <div class="filter-buttons">
+
+            <a href="{{ url_for('admin_pengajuan') }}"
+               class="filter-btn {% if not status_filter %}active{% endif %}">
+                Semua Pengajuan
+                <span class="filter-count">{{ jumlah_semua }}</span>
+            </a>
+
+            {% for kode, nama in daftar_status.items() %}
+            <a href="{{ url_for('admin_pengajuan', status=kode) }}"
+               class="filter-btn {% if status_filter == kode %}active{% endif %}">
+                {{ nama }}
+                <span class="filter-count">{{ jumlah_status[kode] }}</span>
+            </a>
+            {% endfor %}
+
+        </div>
     </div>
 
     <hr>
 
+    <div class="list-heading">
     <h3>
         {% if status_filter %}
             {{ daftar_status[status_filter] }}
@@ -59,13 +288,22 @@
     </h3>
 
     <p>
-        Jumlah pengajuan:
+        Menampilkan
         <strong>{{ pengajuan|length }}</strong>
+        pengajuan pada kategori ini.
+    </p>
+</div>
+
+    <p>
+        Menampilkan
+        <strong>{{ pengajuan|length }}</strong>
+        pengajuan.
     </p>
 
     {% if pengajuan %}
-    <div style="overflow-x: auto;">
-        <table style="width: 100%; border-collapse: collapse;">
+
+    <div class="table-wrapper">
+        <table class="pengajuan-table">
             <thead>
                 <tr>
                     <th>No.</th>
@@ -89,15 +327,19 @@
                         {{ item.tanggal_pengajuan.strftime('%d-%m-%Y') if item.tanggal_pengajuan else '-' }}
                     </td>
                     <td>
-                        {{ item.status.replace('_', ' ').title() }}
+                        <span class="status-badge status-{{ item.status }}">
+                            {{ item.status.replace('_', ' ').title() }}
+                        </span>
                     </td>
                     <td>
                         {% if item.status == 'menunggu_verifikasi' %}
-                            <a href="{{ url_for('detail_admin_pengajuan', id=item.id) }}">
+                            <a class="aksi-link"
+                               href="{{ url_for('detail_admin_pengajuan', id=item.id) }}">
                                 Periksa Pengajuan
                             </a>
                         {% else %}
-                            <a href="{{ url_for('detail_status_pengajuan', id=item.id) }}">
+                            <a class="aksi-link"
+                               href="{{ url_for('detail_status_pengajuan', id=item.id) }}">
                                 Lihat Detail
                             </a>
                         {% endif %}
@@ -109,11 +351,15 @@
     </div>
 
     {% else %}
-        <p>Belum ada pengajuan pada kategori ini.</p>
+        <div class="empty-state">
+            <h3>Belum Ada Pengajuan</h3>
+            <p>Belum terdapat pengajuan pada kategori ini.</p>
+        </div>
     {% endif %}
 
-    <br>
-    <a href="{{ url_for('dashboard') }}">Kembali ke Dashboard</a>
+    <a class="back-link" href="{{ url_for('dashboard') }}">
+        ← Kembali ke Dashboard
+    </a>
 
 </div>
 

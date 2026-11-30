@@ -1,0 +1,270 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Perbaiki Pengajuan - DesaMudah{% endblock %}
+
+{% block content %}
+
+<style>
+    .edit-page {
+        max-width: 850px;
+        margin: 30px auto;
+        padding: 0 15px 40px;
+        color: #304b38;
+    }
+
+    .edit-header {
+        background: linear-gradient(135deg, #31583c, #648b62);
+        color: white;
+        padding: 30px;
+        border-radius: 18px;
+        margin-bottom: 22px;
+    }
+
+    .edit-header h2 {
+        margin: 0 0 10px;
+    }
+
+    .edit-header p {
+        margin: 0;
+        line-height: 1.6;
+        color: #edf4e9;
+    }
+
+    .edit-card {
+        background: white;
+        padding: 28px;
+        border-radius: 16px;
+        margin-bottom: 20px;
+        border: 1px solid #e8eee4;
+        box-shadow: 0 5px 18px rgba(48, 75, 56, 0.05);
+    }
+
+    .edit-card h3 {
+        color: #31583c;
+        margin-top: 0;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #edf1e9;
+    }
+
+    .edit-group {
+        margin-bottom: 19px;
+    }
+
+    .edit-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        color: #405c45;
+    }
+
+    .edit-group input,
+    .edit-group textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 14px;
+        border: 1px solid #dce5d8;
+        border-radius: 9px;
+        background: #fcfdfb;
+        color: #304b38;
+        font-family: inherit;
+        font-size: 14px;
+    }
+
+    .edit-group textarea {
+        min-height: 90px;
+        resize: vertical;
+    }
+
+    .edit-group input[type="file"] {
+        background: #f8faf6;
+    }
+
+    .dokumen-lama {
+        background: #f0f5eb;
+        padding: 11px 13px;
+        border-radius: 8px;
+        margin-bottom: 12px;
+        font-size: 13px;
+        color: #526e4e;
+    }
+
+    .edit-info {
+        background: #f0f5eb;
+        padding: 14px;
+        border-radius: 9px;
+        font-size: 13px;
+        line-height: 1.6;
+        color: #526e4e;
+        margin-top: 15px;
+    }
+
+    .edit-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .btn-simpan {
+        background: #527b55;
+        color: white;
+        border: none;
+        padding: 13px 22px;
+        border-radius: 9px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-kembali {
+        background: #edf1e9;
+        color: #405c45;
+        padding: 13px 22px;
+        border-radius: 9px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+        .edit-card {
+            padding: 20px;
+        }
+
+        .edit-actions {
+            flex-direction: column;
+        }
+
+        .edit-actions a,
+        .edit-actions button {
+            text-align: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<div class="edit-page">
+
+    <div class="edit-header">
+        <h2>Perbaiki Pengajuan</h2>
+        <p>
+            Silakan periksa kembali data dan dokumen sesuai catatan admin.
+            Setelah diperbaiki, kirim ulang pengajuan untuk diverifikasi.
+        </p>
+        <p style="margin-top: 15px;">
+            <strong>{{ pengajuan.nama_layanan }}</strong>
+            <br>
+            Nomor: {{ pengajuan.nomor_pengajuan }}
+        </p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <div class="edit-card">
+            <h3>Data Pemohon</h3>
+
+            <div class="edit-group">
+                <label>Nama Lengkap</label>
+                <input
+                    type="text"
+                    name="nama_lengkap"
+                    value="{{ data_formulir.get('nama_lengkap', '') }}"
+                    required
+                >
+            </div>
+
+            <div class="edit-group">
+                <label>NIK (Data Dummy)</label>
+                <input
+                    type="text"
+                    name="nik_dummy"
+                    value="{{ data_formulir.get('nik_dummy', '') }}"
+                >
+            </div>
+
+            <div class="edit-group">
+                <label>Alamat</label>
+                <textarea name="alamat" required>{{ data_formulir.get('alamat', '') }}</textarea>
+            </div>
+
+            <div class="edit-group">
+                <label>Nomor HP</label>
+                <input
+                    type="text"
+                    name="no_hp"
+                    value="{{ data_formulir.get('no_hp', '') }}"
+                    required
+                >
+            </div>
+
+            <div class="edit-group">
+                <label>Keterangan Tambahan</label>
+                <textarea name="keterangan">{{ data_formulir.get('keterangan', '') }}</textarea>
+            </div>
+        </div>
+
+        <div class="edit-card">
+            <h3>Dokumen Persyaratan</h3>
+
+            <p style="font-size: 13px; color: #788675;">
+                Periksa dokumen yang sudah diunggah. Kamu boleh
+                mempertahankan dokumen lama atau menggantinya.
+            </p>
+
+            {% for item in persyaratan %}
+                <div class="edit-group">
+
+                    <label>
+                        {{ loop.index }}. {{ item.nama_persyaratan }}
+                    </label>
+
+                    <p style="font-size: 13px; color: #788675;">
+                        {{ item.keterangan }}
+                    </p>
+
+                    {% if dokumen_lama|length >= loop.index %}
+                        <div class="dokumen-lama">
+                            <strong>Dokumen saat ini:</strong><br>
+                            {{ dokumen_lama[loop.index0].nama_file }}
+                        </div>
+                    {% else %}
+                        <div class="dokumen-lama">
+                            Belum ada dokumen tersimpan untuk urutan ini.
+                        </div>
+                    {% endif %}
+
+                    <input
+                        type="file"
+                        name="dokumen"
+                        accept=".pdf,.jpg,.jpeg,.png"
+                    >
+
+                </div>
+            {% endfor %}
+
+            <div class="edit-info">
+                <strong>Informasi penggantian dokumen</strong><br>
+                Jika tidak memilih file baru, dokumen lama akan tetap digunakan.
+                Jika ingin mengganti dokumen, pilih seluruh dokumen persyaratan
+                sesuai urutan. Format yang diperbolehkan PDF, JPG, JPEG, dan PNG,
+                maksimal 2 MB per dokumen.
+            </div>
+        </div>
+
+        <div class="edit-actions">
+            <a href="{{ url_for('pengajuan_saya') }}" class="btn-kembali">
+                Batal
+            </a>
+
+            <button type="submit" class="btn-simpan">
+                Kirim Ulang Pengajuan →
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

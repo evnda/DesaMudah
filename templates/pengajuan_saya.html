@@ -5,6 +5,116 @@
 
 {% block content %}
 
+<style>
+    .pengajuan-card {
+        background: #ffffff;
+        padding: 25px;
+        border-radius: 16px;
+        margin-bottom: 20px;
+        border: 1px solid #e8eee4;
+        box-shadow: 0 5px 18px rgba(48, 75, 56, 0.05);
+    }
+
+    .pengajuan-card h3 {
+        color: #31583c;
+        margin-top: 0;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 7px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    /* Warna setiap status */
+    .status-perlu_perbaikan {
+        background: #fff3d6;
+        color: #9a6b16;
+    }
+
+    .status-ditolak {
+        background: #fde2e4;
+        color: #b54755;
+    }
+
+    .status-selesai {
+        background: #e3f1e5;
+        color: #3f7548;
+    }
+
+    .status-menunggu_verifikasi {
+        background: #e5efff;
+        color: #426b9c;
+    }
+
+    .status-menunggu_persetujuan {
+        background: #eee8fa;
+        color: #7255a0;
+    }
+
+    .status-sedang_diproses {
+        background: #e0f2f1;
+        color: #36766f;
+    }
+
+    .catatan-perbaikan {
+        background: #fff9e9;
+        border: 1px solid #f2dfb0;
+        padding: 16px;
+        border-radius: 12px;
+        margin: 15px 0;
+    }
+
+    .catatan-penolakan {
+        background: #fff1f2;
+        border: 1px solid #f4d3d8;
+        padding: 16px;
+        border-radius: 12px;
+        margin: 15px 0;
+    }
+
+    .btn-perbaiki {
+        display: inline-block;
+        background: #527b55;
+        color: white;
+        padding: 11px 18px;
+        border-radius: 9px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13px;
+        margin-top: 8px;
+        transition: 0.2s;
+    }
+
+    .btn-perbaiki:hover {
+        background: #31583c;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .hasil-card {
+        background: #f0f6ed;
+        border: 1px solid #dce9d6;
+        padding: 18px;
+        border-radius: 12px;
+        margin-top: 15px;
+    }
+
+    .btn-unduh {
+        display: inline-block;
+        background: #527b55;
+        color: white;
+        padding: 10px 16px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+    }
+</style>
+
 <div class="form-card">
 
     <h2>Pengajuan Saya</h2>
@@ -32,52 +142,54 @@
                 {{ item.tanggal_pengajuan }}
             </p>
 
+            
             <p>
                 <strong>Status:</strong><br>
 
-                {% if item.status == 'menunggu_verifikasi' %}
-                    Menunggu Verifikasi
-
-                {% elif item.status == 'perlu_perbaikan' %}
-                    Perlu Perbaikan
-
-                {% elif item.status == 'sedang_diproses' %}
-                    Sedang Diproses
-
-                {% elif item.status == 'menunggu_persetujuan' %}
-                    Menunggu Persetujuan Kepala Desa
-
-                {% elif item.status == 'selesai' %}
-                    Selesai
-
-                {% elif item.status == 'ditolak' %}
-                    Ditolak
-                {% endif %}
+                <span class="status-badge status-{{ item.status }}">
+                    {% if item.status == 'menunggu_verifikasi' %}
+                        Menunggu Verifikasi
+                    {% elif item.status == 'perlu_perbaikan' %}
+                        Perlu Perbaikan
+                    {% elif item.status == 'sedang_diproses' %}
+                        Sedang Diproses
+                    {% elif item.status == 'menunggu_persetujuan' %}
+                        Menunggu Persetujuan Kepala Desa
+                    {% elif item.status == 'selesai' %}
+                        Selesai
+                    {% elif item.status == 'ditolak' %}
+                        Ditolak
+                    {% endif %}
+                </span>
             </p>
 
-            {% if item.status == 'perlu_perbaikan' %}
+                {% if item.status == 'perlu_perbaikan' %}
 
-                <hr>
-
-                <strong>Catatan Admin:</strong>
+            <div class="catatan-perbaikan">
+                <strong>Catatan Perbaikan dari Admin</strong>
 
                 <p>
                     {{ item.catatan_admin or
                     'Silakan hubungi admin desa untuk informasi lebih lanjut.' }}
                 </p>
 
-            {% elif item.status == 'ditolak' %}
+                <a href="{{ url_for('perbaiki_pengajuan', id=item.id) }}"
+                class="btn-perbaiki">
+                    Perbaiki Pengajuan →
+                </a>
+            </div>
 
-                <hr>
+        {% elif item.status == 'ditolak' %}
 
-                <strong>Alasan Penolakan:</strong>
+            <div class="catatan-penolakan">
+                <strong>Alasan Penolakan</strong>
 
                 <p>
                     {{ item.catatan_admin or 'Tidak ada keterangan.' }}
                 </p>
+            </div>
 
-            {% elif item.status == 'selesai' %}
-
+        {% elif item.status == 'selesai' %}
                 <div class="hasil-card">
 
                     <h4>Dokumen Hasil Pengajuan</h4>

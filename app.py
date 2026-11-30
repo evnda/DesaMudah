@@ -487,11 +487,294 @@ def pengajuan_saya():
         pengajuan=daftar_pengajuan
     )
 
+@app.route('/pengajuan/<int:id>/perbaiki', methods=['GET', 'POST'])
+def perbaiki_pengajuan(id):
+
+    if 'user_id' not in session:
+        flash('Silakan login terlebih dahulu.', 'warning')
+        return redirect(url_for('login'))
+
+    if session.get('role') != 'masyarakat':
+        return redirect(url_for('dashboard'))
+
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    file_tersimpan = []
+
+    try:
+        # Pastikan pengajuan milik pengguna yang sedang login
+        # dan memang berstatus perlu_perbaikan.
+        cursor.execute("""
+            SELECT p.*, l.nama_layanan
+            FROM pengajuan p
+            JOIN layanan l ON p.layanan_id = l.id
+            WHERE p.id = %s
+              AND p.user_id = %s
+              AND p.status = 'perlu_perbaikan'
+        """, (id, session['user_id']))
+
+        pengajuan = cursor.fetchone()
+
+        if not pengajuan:
+            flash('Pengajuan tidak ditemukan atau tidak dapat diperbaiki.', 'danger')
+            return redirect(url_for('pengajuan_saya'))
+
+        data_formulir = json.loads(
+            pengajuan['data_formulir'] or '{}'
+        )
+
+        # Ambil persyaratan layanan
+        cursor.execute("""
+            SELECT *
+            FROM persyaratan
+            WHERE layanan_id = %s
+            ORDER BY id ASC
+        """, (pengajuan['layanan_id'],))
+
+        persyaratan = cursor.fetchall()
+
+        # Ambil dokumen yang sudah pernah diunggah
+        cursor.execute("""
+            SELECT *
+            FROM dokumen_pengajuan
+            WHERE pengajuan_id = %s
+            ORDER BY id ASC
+        """, (id,))
+
+        dokumen_lama = cursor.fetchall()
+
+        if request.method == 'POST':
+
+            data_baru = {
+                'nama_lengkap': request.form.get('nama_lengkap', '').strip(),
+                'nik_dummy': request.form.get('nik_dummy', '').strip(),
+                'alamat': request.form.get('alamat', '').strip(),
+                'no_hp': request.form.get('no_hp', '').strip(),
+                'keterangan': request.form.get('keterangan', '').strip()
+            }
+
+            if not all([
+                data_baru['nama_lengkap'],
+                data_baru['alamat'],
+                data_baru['no_hp']
+            ]):
+                flash('Nama, alamat, dan nomor HP wajib diisi.', 'danger')
+                return render_template(
+                    'edit_pengajuan.html',
+                    pengajuan=pengajuan,
+                    layanan=pengajuan,
+                    persyaratan=persyaratan,
+                    dokumen_lama=dokumen_lama,
+                    data_formulir=data_baru
+                )
+
+            # Ambil file yang benar-benar dipilih
+            files = request.files.getlist('dokumen')
+            files_dipilih = [
+                file for file in files
+                if file and file.filename
+            ]
+
+            # Jika ingin mengganti dokumen, semua persyaratan
+            # harus diunggah ulang agar urutannya tetap sesuai.
+            if files_dipilih and len(files_dipilih) != len(persyaratan):
+                flash(
+                    'Jika mengganti dokumen, unggah ulang seluruh dokumen persyaratan.',
+                    'danger'
+                )
+                return render_template(
+                    'edit_pengajuan.html',
+                    pengajuan=pengajuan,
+                    layanan=pengajuan,
+                    persyaratan=persyaratan,
+                    dokumen_lama=dokumen_lama,
+                    data_formulir=data_baru
+                )
+
+            file_data = []
+
+            for file in files_dipilih:
+
+                ekstensi = (
+                    file.filename.rsplit('.', 1)[-1].lower()
+                    if '.' in file.filename else ''
+                )
+
+                if ekstensi not in ALLOWED_EXTENSIONS:
+                    flash(
+                        'Format dokumen harus PDF, JPG, JPEG, atau PNG.',
+                        'danger'
+                    )
+                    return render_template(
+                        'edit_pengajuan.html',
+                        pengajuan=pengajuan,
+                        layanan=pengajuan,
+                        persyaratan=persyaratan,
+                        dokumen_lama=dokumen_lama,
+                        data_formulir=data_baru
+                    )
+
+                file.seek(0, os.SEEK_END)
+                ukuran = file.tell()
+                file.seek(0)
+
+                if ukuran == 0 or ukuran > MAX_FILE_SIZE:
+                    flash(
+                        'Ukuran setiap dokumen harus lebih dari 0 dan maksimal 2 MB.',
+                        'danger'
+                    )
+                    return render_template(
+                        'edit_pengajuan.html',
+                        pengajuan=pengajuan,
+                        layanan=pengajuan,
+                        persyaratan=persyaratan,
+                        dokumen_lama=dokumen_lama,
+                        data_formulir=data_baru
+                    )
+
+                nama_aman = secure_filename(file.filename)
+                nama_simpan = uuid.uuid4().hex + '_' + nama_aman
+
+                file_data.append({
+                    'file': file,
+                    'nama': nama_simpan,
+                    'asli': nama_aman,
+                    'ukuran': ukuran,
+                    'tipe': file.mimetype
+                })
+
+            try:
+                # Simpan file baru jika masyarakat mengganti dokumen
+                if file_data:
+                    for item in file_data:
+                        lokasi = os.path.join(
+                            UPLOAD_FOLDER,
+                            item['nama']
+                        )
+
+                        item['file'].save(lokasi)
+                        file_tersimpan.append(lokasi)
+
+                # Perbarui data dan kembalikan status ke verifikasi
+                cursor.execute("""
+                    UPDATE pengajuan
+                    SET data_formulir = %s,
+                        status = 'menunggu_verifikasi',
+                        catatan_admin = NULL,
+                        updated_at = CURRENT_TIMESTAMP
+                    WHERE id = %s
+                """, (
+                    json.dumps(data_baru, ensure_ascii=False),
+                    id
+                ))
+
+                # Ganti dokumen lama hanya jika ada dokumen baru
+                if file_data:
+
+                    path_dokumen_lama = [
+                        item['path_file']
+                        for item in dokumen_lama
+                    ]
+
+                    cursor.execute("""
+                        DELETE FROM dokumen_pengajuan
+                        WHERE pengajuan_id = %s
+                    """, (id,))
+
+                    for item in file_data:
+                        lokasi = os.path.join(
+                            UPLOAD_FOLDER,
+                            item['nama']
+                        )
+
+                        cursor.execute("""
+                            INSERT INTO dokumen_pengajuan
+                            (pengajuan_id, nama_file, path_file,
+                             tipe_file, ukuran_file)
+                            VALUES (%s, %s, %s, %s, %s)
+                        """, (
+                            id,
+                            item['asli'],
+                            lokasi,
+                            item['tipe'],
+                            item['ukuran']
+                        ))
+
+                else:
+                    path_dokumen_lama = []
+
+                # Catat riwayat pengajuan
+                cursor.execute("""
+                    INSERT INTO riwayat_status
+                    (pengajuan_id, aktor_id, status, catatan)
+                    VALUES (%s, %s, %s, %s)
+                """, (
+                    id,
+                    session['user_id'],
+                    'menunggu_verifikasi',
+                    'Masyarakat telah memperbaiki dan mengirim ulang pengajuan.'
+                ))
+
+                # Beri notifikasi kepada seluruh admin
+                cursor.execute("""
+                    SELECT id
+                    FROM users
+                    WHERE role = 'admin'
+                """)
+
+                daftar_admin = cursor.fetchall()
+
+                for admin in daftar_admin:
+                    buat_notifikasi(
+                        cursor,
+                        admin['id'],
+                        'Pengajuan Diperbaiki',
+                        f'Pengajuan {pengajuan["nomor_pengajuan"]} telah diperbaiki dan dikirim ulang oleh masyarakat.'
+                    )
+
+                conn.commit()
+
+                # Hapus file lama setelah transaksi berhasil
+                for path in path_dokumen_lama:
+                    if path and os.path.exists(path):
+                        os.remove(path)
+
+                file_tersimpan.clear()
+
+                flash(
+                    'Pengajuan berhasil diperbaiki dan dikirim ulang.',
+                    'success'
+                )
+
+                return redirect(url_for('pengajuan_saya'))
+
+            except Exception:
+                conn.rollback()
+
+                # Bersihkan file baru jika transaksi gagal
+                for lokasi in file_tersimpan:
+                    if os.path.exists(lokasi):
+                        os.remove(lokasi)
+
+                raise
+
+        return render_template(
+            'edit_pengajuan.html',
+            pengajuan=pengajuan,
+            layanan=pengajuan,
+            persyaratan=persyaratan,
+            dokumen_lama=dokumen_lama,
+            data_formulir=data_formulir
+        )
+
+    finally:
+        cursor.close()
+        conn.close()
+
+
 # =====================================
 # PENGAJUAN
 # =====================================
-
-
 
 @app.route('/admin/pengajuan')
 def admin_pengajuan():
@@ -501,11 +784,26 @@ def admin_pengajuan():
     if session.get('role') != 'admin':
         return redirect(url_for('dashboard'))
 
+    daftar_status = {
+        'menunggu_verifikasi': 'Pengajuan Baru',
+        'menunggu_persetujuan': 'Menunggu Persetujuan Kepala Desa',
+        'sedang_diproses': 'Sedang Diproses',
+        'selesai': 'Pengajuan Selesai',
+        'perlu_perbaikan': 'Perlu Perbaikan',
+        'ditolak': 'Ditolak'
+    }
+
+    status_filter = request.args.get('status')
+
+    if status_filter not in daftar_status:
+        status_filter = None
+
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
 
     try:
-        cursor.execute("""
+        # Query dasar seluruh data pengajuan
+        query = """
             SELECT
                 p.id,
                 p.nomor_pengajuan,
@@ -517,11 +815,44 @@ def admin_pengajuan():
             FROM pengajuan p
             JOIN users u ON p.user_id = u.id
             JOIN layanan l ON p.layanan_id = l.id
-            WHERE p.status = 'menunggu_verifikasi'
-            ORDER BY p.tanggal_pengajuan DESC
-        """)
+        """
+
+        # Filter berdasarkan status
+        if status_filter:
+            cursor.execute(
+                query + """
+                    WHERE p.status = %s
+                    ORDER BY p.tanggal_pengajuan DESC
+                """,
+                (status_filter,)
+            )
+        else:
+            cursor.execute(
+                query + """
+                    ORDER BY p.tanggal_pengajuan DESC
+                """
+            )
 
         daftar_pengajuan = cursor.fetchall()
+
+        # Menghitung jumlah setiap status
+        cursor.execute("""
+            SELECT status, COUNT(*) AS jumlah
+            FROM pengajuan
+            GROUP BY status
+        """)
+
+        hasil_jumlah = cursor.fetchall()
+
+        jumlah_status = {
+            status: 0 for status in daftar_status
+        }
+
+        for item in hasil_jumlah:
+            if item['status'] in jumlah_status:
+                jumlah_status[item['status']] = item['jumlah']
+
+        jumlah_semua = sum(jumlah_status.values())
 
     finally:
         cursor.close()
@@ -530,10 +861,11 @@ def admin_pengajuan():
     return render_template(
         'admin_pengajuan.html',
         pengajuan=daftar_pengajuan,
-        status_filter='menunggu_verifikasi',
-        daftar_status={'menunggu_verifikasi': 'Pengajuan Baru'}
+        status_filter=status_filter,
+        daftar_status=daftar_status,
+        jumlah_status=jumlah_status,
+        jumlah_semua=jumlah_semua
     )
-
 @app.route('/admin/dokumen-pengajuan/<int:id>')
 def admin_lihat_dokumen(id):
     if 'user_id' not in session:
@@ -629,75 +961,6 @@ def admin_status_pengajuan():
         status_filter=status_filter,
         daftar_status=daftar_status
     )
-
-
-@app.route('/admin/pengajuan/<int:id>')
-def detail_admin_pengajuan(id):
-    if 'user_id' not in session:
-        return redirect(url_for('login'))
-
-    if session.get('role') != 'admin':
-        return redirect(url_for('dashboard'))
-
-    conn = get_db_connection()
-    cursor = conn.cursor(dictionary=True)
-    print("DATABASE AKTIF:",conn.database)
-
-    try:
-        cursor.execute("""
-            SELECT
-                p.*,
-                u.nama,
-                u.email,
-                l.nama_layanan,
-                l.perlu_persetujuan
-            FROM pengajuan p
-            JOIN users u ON p.user_id = u.id
-            JOIN layanan l ON p.layanan_id = l.id
-            WHERE p.id = %s
-        """, (id,))
-
-        pengajuan = cursor.fetchone()
-
-        if pengajuan is None:
-            return "Pengajuan tidak ditemukan", 404
-
-        cursor.execute("""
-            SELECT *
-            FROM dokumen_pengajuan
-            WHERE pengajuan_id = %s
-        """, (id,))
-
-        dokumen = cursor.fetchall()
-        
-        cursor.execute("""
-            SELECT
-                r.*,
-                u.nama AS nama_aktor
-            FROM riwayat_status r
-            LEFT JOIN users u ON r.aktor_id = u.id
-            WHERE r.pengajuan_id = %s
-            ORDER BY r.created_at DESC
-        """, (id,))
-
-        riwayat = cursor.fetchall()
-
-    finally:
-        cursor.close()
-        conn.close()
-
-    data_formulir = json.loads(
-        pengajuan['data_formulir'] or '{}'
-    )
-
-    return render_template(
-        'detail_admin_pengajuan.html',
-        pengajuan=pengajuan,
-        dokumen=dokumen,
-        riwayat=riwayat,
-        data_formulir=data_formulir
-    )
-
 
 
 @app.route('/admin/pengajuan/<int:id>/proses', methods=['POST'])
@@ -978,6 +1241,73 @@ def detail_status_pengajuan(id):
         riwayat=riwayat,
         data_formulir=data_formulir
     )
+
+@app.route('/admin/pengajuan/detail/<int:id>')
+def detail_admin_pengajuan(id):
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+
+    if session.get('role') != 'admin':
+        return redirect(url_for('dashboard'))
+
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    try:
+        cursor.execute("""
+            SELECT
+                p.*,
+                u.nama,
+                u.email,
+                l.nama_layanan,
+                l.perlu_persetujuan
+            FROM pengajuan p
+            JOIN users u ON p.user_id = u.id
+            JOIN layanan l ON p.layanan_id = l.id
+            WHERE p.id = %s
+        """, (id,))
+
+        pengajuan = cursor.fetchone()
+
+        if pengajuan is None:
+            return "Pengajuan tidak ditemukan", 404
+
+        cursor.execute("""
+            SELECT *
+            FROM dokumen_pengajuan
+            WHERE pengajuan_id = %s
+        """, (id,))
+
+        dokumen = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT
+                r.*,
+                u.nama AS nama_aktor
+            FROM riwayat_status r
+            LEFT JOIN users u ON r.aktor_id = u.id
+            WHERE r.pengajuan_id = %s
+            ORDER BY r.created_at DESC
+        """, (id,))
+
+        riwayat = cursor.fetchall()
+
+    finally:
+        cursor.close()
+        conn.close()
+
+    data_formulir = json.loads(
+        pengajuan['data_formulir'] or '{}'
+    )
+
+    return render_template(
+        'detail_admin_pengajuan.html',
+        pengajuan=pengajuan,
+        dokumen=dokumen,
+        riwayat=riwayat,
+        data_formulir=data_formulir
+    )
+
 
 
 @app.route('/kepala/persetujuan')
@@ -1735,4 +2065,3 @@ def chatbot_pesan():
 
 if __name__ == "__main__":
     app.run(debug=True)
-

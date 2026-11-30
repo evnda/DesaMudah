@@ -1,118 +1,410 @@
 
 {% extends 'base.html' %}
 
-{% block title %}Detail Status Pengajuan{% endblock %}
+{% block title %}Detail Status Pengajuan - DesaMudah{% endblock %}
 
 {% block content %}
 
-<div class="form-card">
+<style>
+.detail-status-container {
+    max-width: 1050px;
+    margin: 25px auto;
+    padding: 0 15px 35px;
+}
 
-    <h2>Detail Status Pengajuan</h2>
-    <p>Halaman pemantauan perkembangan pengajuan masyarakat.</p>
+.detail-status-header {
+    background: linear-gradient(135deg, #31583c, #527b55);
+    color: white;
+    padding: 28px 30px;
+    border-radius: 16px;
+    margin-bottom: 22px;
+}
 
-    <hr>
+.detail-status-header h2 {
+    margin: 0 0 8px;
+    font-size: 25px;
+}
 
-    <h3>Informasi Pengajuan</h3>
+.detail-status-header p {
+    margin: 0;
+    color: #e4eee3;
+    font-size: 14px;
+}
 
-    <p><strong>Nomor Pengajuan:</strong><br>
-        {{ pengajuan.nomor_pengajuan }}
-    </p>
+.detail-status-card {
+    background: white;
+    border: 1px solid #e5eadf;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px rgba(35, 65, 40, 0.05);
+}
 
-    <p><strong>Nama Pemohon:</strong><br>
-        {{ pengajuan.nama }}
-    </p>
+.detail-status-card h3 {
+    color: #31583c;
+    font-size: 18px;
+    margin: 0 0 20px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #e8eee5;
+}
 
-    <p><strong>Email:</strong><br>
-        {{ pengajuan.email }}
-    </p>
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
 
-    <p><strong>Layanan:</strong><br>
-        {{ pengajuan.nama_layanan }}
-    </p>
+.info-item {
+    background: #f7f9f4;
+    padding: 15px;
+    border-radius: 10px;
+    min-width: 0;
+}
 
-    <p><strong>Status Saat Ini:</strong><br>
-        {{ pengajuan.status.replace('_', ' ').title() }}
-    </p>
+.info-item label {
+    display: block;
+    color: #788675;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
 
-    <p><strong>Tanggal Pengajuan:</strong><br>
-        {{ pengajuan.tanggal_pengajuan or '-' }}
-    </p>
+.info-item strong {
+    color: #304b38;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
 
-    <hr>
+.status-badge {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #e5efff;
+    color: #426b9c;
+}
 
-    <h3>Data Formulir Pemohon</h3>
+.status-perlu_perbaikan {
+    background: #fff3d6;
+    color: #9a6b16;
+}
 
-    {% if data_formulir %}
-        {% for key, value in data_formulir.items() %}
-            <p>
-                <strong>{{ key.replace('_', ' ').title() }}:</strong><br>
-                {{ value }}
-            </p>
-        {% endfor %}
-    {% else %}
-        <p>Tidak ada data formulir.</p>
-    {% endif %}
+.status-ditolak {
+    background: #fde2e4;
+    color: #b54755;
+}
 
-    <hr>
+.status-selesai {
+    background: #e3f1e5;
+    color: #3f7548;
+}
 
-    <h3>Dokumen Persyaratan</h3>
+.status-menunggu_verifikasi {
+    background: #e5efff;
+    color: #426b9c;
+}
 
-    {% if dokumen %}
-        {% for file in dokumen %}
-            <div class="layanan-item">
-                <p><strong>{{ file.nama_file }}</strong></p>
-                <p>Tipe: {{ file.tipe_file }}</p>
+.status-menunggu_persetujuan {
+    background: #eee8fa;
+    color: #7255a0;
+}
+
+.status-sedang_diproses {
+    background: #e0f2f1;
+    color: #36766f;
+}
+
+.data-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 13px;
+}
+
+.data-item {
+    padding: 14px;
+    background: #f7f9f4;
+    border-radius: 9px;
+}
+
+.data-item strong {
+    display: block;
+    color: #788675;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.data-item span {
+    color: #304b38;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.document-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 15px;
+    background: #f7f9f4;
+    border: 1px solid #e8eee5;
+    border-radius: 10px;
+    margin-bottom: 12px;
+}
+
+.document-item strong {
+    color: #304b38;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.document-item small {
+    display: block;
+    color: #788675;
+    margin-top: 5px;
+}
+
+.document-link {
+    text-decoration: none;
+    background: #eaf1e4;
+    color: #31583c;
+    padding: 9px 13px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.document-link:hover {
+    background: #dce9d5;
+}
+
+.timeline {
+    position: relative;
+    padding-left: 25px;
+}
+
+.timeline-item {
+    position: relative;
+    padding: 0 0 25px 20px;
+    border-left: 2px solid #dce8d7;
+}
+
+.timeline-item:last-child {
+    border-left-color: transparent;
+    padding-bottom: 0;
+}
+
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -7px;
+    top: 3px;
+    width: 12px;
+    height: 12px;
+    background: #527b55;
+    border: 3px solid #eaf1e4;
+    border-radius: 50%;
+}
+
+.timeline-item strong {
+    color: #31583c;
+    font-size: 14px;
+}
+
+.timeline-item p {
+    margin: 7px 0;
+    color: #647365;
+    font-size: 13px;
+}
+
+.timeline-item small {
+    color: #899486;
+    font-size: 12px;
+}
+
+.empty-state {
+    text-align: center;
+    color: #899486;
+    padding: 20px;
+    background: #f7f9f4;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.back-button {
+    display: inline-block;
+    padding: 11px 18px;
+    background: #31583c;
+    color: white;
+    text-decoration: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 5px;
+}
+
+.back-button:hover {
+    background: #24452e;
+}
+
+@media (max-width: 650px) {
+    .info-grid,
+    .data-list {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-status-header {
+        padding: 22px;
+    }
+
+    .document-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+
+<div class="detail-status-container">
+
+    <div class="detail-status-header">
+        <h2>Detail Status Pengajuan</h2>
+        <p>Pantau perkembangan dan informasi pengajuan layanan masyarakat.</p>
+    </div>
+
+    <!-- INFORMASI PENGAJUAN -->
+    <div class="detail-status-card">
+        <h3>Informasi Pengajuan</h3>
+
+        <div class="info-grid">
+            <div class="info-item">
+                <label>Nomor Pengajuan</label>
+                <strong>{{ pengajuan.nomor_pengajuan }}</strong>
+            </div>
+
+            <div class="info-item">
+                <label>Nama Pemohon</label>
+                <strong>{{ pengajuan.nama }}</strong>
+            </div>
+
+            <div class="info-item">
+                <label>Email</label>
+                <strong>{{ pengajuan.email }}</strong>
+            </div>
+
+            <div class="info-item">
+                <label>Layanan</label>
+                <strong>{{ pengajuan.nama_layanan }}</strong>
+            </div>
+
+            <div class="info-item">
+                <label>Status Saat Ini</label>
+                <span class="status-badge status-{{ pengajuan.status }}">
+                    {{ pengajuan.status.replace('_', ' ').title() }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <label>Tanggal Pengajuan</label>
+                <strong>{{ pengajuan.tanggal_pengajuan or '-' }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- DATA FORMULIR -->
+    <div class="detail-status-card">
+        <h3>Data Formulir Pemohon</h3>
+
+        {% if data_formulir %}
+        <div class="data-list">
+            {% for key, value in data_formulir.items() %}
+            <div class="data-item">
+                <strong>{{ key.replace('_', ' ').title() }}</strong>
+                <span>{{ value }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            Tidak ada data formulir.
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- DOKUMEN PERSYARATAN -->
+    <div class="detail-status-card">
+        <h3>Dokumen Persyaratan</h3>
+
+        {% if dokumen %}
+            {% for file in dokumen %}
+            <div class="document-item">
+                <div>
+                    <strong>{{ file.nama_file }}</strong>
+                    <small>Tipe dokumen: {{ file.tipe_file }}</small>
+                </div>
 
                 <a href="{{ url_for('admin_lihat_dokumen', id=file.id) }}"
-                   target="_blank">
-                    Lihat Dokumen
+                   class="document-link" target="_blank">
+                    Lihat Dokumen →
                 </a>
             </div>
-        {% endfor %}
-    {% else %}
-        <p>Belum ada dokumen yang diunggah.</p>
-    {% endif %}
+            {% endfor %}
+        {% else %}
+        <div class="empty-state">
+            Belum ada dokumen yang diunggah.
+        </div>
+        {% endif %}
+    </div>
 
-    <hr>
+    <!-- DOKUMEN HASIL -->
+    <div class="detail-status-card">
+        <h3>Dokumen Hasil</h3>
 
-    <h3>Dokumen Hasil</h3>
+        {% if pengajuan.hasil_dokumen %}
+        <div class="document-item">
+            <div>
+                <strong>{{ pengajuan.hasil_dokumen }}</strong>
+                <small>Dokumen hasil pengajuan</small>
+            </div>
 
-    {% if pengajuan.hasil_dokumen %}
-        <p>Nama file: {{ pengajuan.hasil_dokumen }}</p>
+            <a href="{{ url_for('hasil_dokumen', id=pengajuan.id) }}"
+               class="document-link">
+                Unduh Dokumen →
+            </a>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            Dokumen hasil belum tersedia.
+        </div>
+        {% endif %}
+    </div>
 
-        <a href="{{ url_for('admin_unduh_hasil', id=pengajuan.id) }}">
-            Unduh Dokumen Hasil
-        </a>
-    {% else %}
-        <p>Dokumen hasil belum tersedia.</p>
-    {% endif %}
+    <!-- RIWAYAT -->
+    <div class="detail-status-card">
+        <h3>Riwayat Perkembangan Pengajuan</h3>
 
-    <hr>
-
-    <h3>Riwayat Perkembangan Pengajuan</h3>
-
-    {% if riwayat %}
-        {% for item in riwayat %}
-            <div class="layanan-item">
-                <p>
-                    <strong>
-                        {{ item.status.replace('_', ' ').title() }}
-                    </strong>
-                </p>
+        {% if riwayat %}
+        <div class="timeline">
+            {% for item in riwayat %}
+            <div class="timeline-item">
+                <strong>
+                    {{ item.status.replace('_', ' ').title() }}
+                </strong>
 
                 <p>Petugas: {{ item.nama_aktor or 'Sistem' }}</p>
                 <p>Catatan: {{ item.catatan or '-' }}</p>
-                <p>Waktu: {{ item.created_at }}</p>
+                <small>{{ item.created_at }}</small>
             </div>
-        {% endfor %}
-    {% else %}
-        <p>Belum ada riwayat perkembangan.</p>
-    {% endif %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            Belum ada riwayat perkembangan.
+        </div>
+        {% endif %}
+    </div>
 
-    <hr>
-
-    <a href="{{ url_for('admin_status_pengajuan') }}">
-        Kembali ke Kelola Status Pengajuan
+    <a href="{{ url_for('admin_pengajuan') }}" class="back-button">
+        ← Kembali ke Kelola Status Pengajuan
     </a>
 
 </div>
