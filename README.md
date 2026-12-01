@@ -121,4 +121,46 @@ Masuk ke direktori proyek:
 cd DesaMudah
 ```
 
-### 3
+### 3. Membuat Virtual Environment
+
+python -m venv venv
+
+Aktifkan virtual environment melalui PowerShell:
+
+.\venv\Scripts\Activate.ps1
+
+4. Instalasi Dependencies
+
+pip install -r requirements.txt
+
+5. Konfigurasi Database
+
+Jalankan Apache dan MySQL melalui XAMPP.
+
+Buka phpMyAdmin melalui http://localhost/phpmyadmin.
+
+Buat database sesuai nama yang digunakan pada konfigurasi aplikasi.
+
+Impor file SQL yang tersedia di folder kodeSQL.
+
+Sesuaikan konfigurasi koneksi database pada file konfigurasi proyek.
+
+6. Menjalankan Aplikasi
+
+Pastikan virtual environment sudah aktif, kemudian jalankan:
+
+python app.py
+
+Buka aplikasi melalui browser:
+
+http://127.0.0.1:5000
+
+Penggunaan AI dalam Pengembangan
+
+Dalam proses pengembangan DesaMudah, AI digunakan sebagai alat bantu untuk mendukung beberapa tahapan, seperti perencanaan fitur, pemahaman kode program, pencarian solusi terhadap error, pemberian saran tampilan antarmuka, dan penyusunan dokumentasi.
+
+Implementasi, penyesuaian kode, pengujian fitur, serta pengambilan keputusan pengembangan tetap dilakukan oleh pengembang.
+
+Status Pengembangan
+
+DesaMudah dikembangkan sebagai proyek akhir aplikasi web dengan fokus pada digitalisasi pelayanan administrasi desa. Pengembangan dilakukan secara bertahap, mulai dari perancangan basis data, implementasi fitur, pengelolaan hak akses pengguna, hingga penyempurnaan tampilan dan pengujian aplikasi.
