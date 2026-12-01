@@ -1,24 +1,304 @@
 
 {% extends 'base.html' %}
 
-{% block title %}Semua Pengajuan Diteruskan{% endblock %}
+{% block title %}Semua Pengajuan Diteruskan - DesaMudah{% endblock %}
 
 {% block content %}
-<div class="form-card">
-    <h2>Semua Pengajuan Diteruskan</h2>
-    <p>
-        Berikut adalah seluruh pengajuan masyarakat yang pernah diteruskan
-        Admin kepada Kepala Desa.
-    </p>
 
-    <p>
-        Jumlah pengajuan:
-        <strong>{{ pengajuan|length }}</strong>
-    </p>
+<style>
+    .kepala-container {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 28px;
+        color: #304b38;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-bottom: 28px;
+    }
+
+    .page-header h2 {
+        color: #31583c;
+        font-size: 25px;
+        margin: 0 0 8px;
+    }
+
+    .page-header p {
+        color: #788675;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .header-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 16px;
+        background: #eaf1e4;
+        color: #527b55;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 27px;
+    }
+
+    .summary-card {
+        background: linear-gradient(135deg, #527b55, #31583c);
+        color: white;
+        padding: 24px;
+        border-radius: 16px;
+        margin-bottom: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        box-shadow: 0 5px 16px rgba(49, 88, 60, .12);
+    }
+
+    .summary-card p {
+        margin: 0 0 8px;
+        font-size: 13px;
+        opacity: .9;
+    }
+
+    .summary-card h3 {
+        margin: 0;
+        font-size: 34px;
+        color: white;
+    }
+
+    .summary-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 15px;
+        background: rgba(255,255,255,.16);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 27px;
+    }
+
+    .section-heading {
+        margin-bottom: 18px;
+    }
+
+    .section-heading h3 {
+        margin: 0 0 6px;
+        color: #31583c;
+        font-size: 18px;
+    }
+
+    .section-heading p {
+        color: #788675;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+        border: 1px solid #e8eee4;
+        border-radius: 14px;
+        background: white;
+    }
+
+    .pengajuan-table {
+        width: 100%;
+        min-width: 900px;
+        border-collapse: collapse;
+    }
+
+    .pengajuan-table th {
+        background: #eaf1e4;
+        color: #31583c;
+        padding: 16px;
+        text-align: left;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .pengajuan-table td {
+        padding: 16px;
+        border-bottom: 1px solid #edf0e9;
+        color: #526354;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .pengajuan-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .pengajuan-table tbody tr:hover {
+        background: #fafcf8;
+    }
+
+    .nomor-pengajuan {
+        color: #31583c;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .nama-pemohon {
+        font-weight: 600;
+        color: #405a43;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .status-menunggu_persetujuan {
+        background: #eee8fa;
+        color: #7255a0;
+    }
+
+    .status-sedang_diproses {
+        background: #e0f2f1;
+        color: #36766f;
+    }
+
+    .status-selesai {
+        background: #e3f1e5;
+        color: #3f7548;
+    }
+
+    .status-ditolak {
+        background: #fde2e4;
+        color: #b54755;
+    }
+
+    .status-perlu_perbaikan {
+        background: #fff3d6;
+        color: #9a6b16;
+    }
+
+    .detail-button {
+        display: inline-block;
+        padding: 9px 14px;
+        background: #eaf1e4;
+        color: #31583c;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: .2s;
+    }
+
+    .detail-button:hover {
+        background: #527b55;
+        color: white;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 55px 20px;
+        background: #fafcf8;
+        border: 1px dashed #dce7d8;
+        border-radius: 14px;
+        color: #788675;
+    }
+
+    .empty-icon {
+        font-size: 42px;
+        margin-bottom: 12px;
+    }
+
+    .empty-state h3 {
+        color: #31583c;
+        margin: 0 0 8px;
+    }
+
+    .empty-state p {
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 25px;
+        color: #527b55;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .back-link:hover {
+        color: #31583c;
+    }
+
+    @media (max-width: 600px) {
+        .kepala-container {
+            padding: 18px;
+            margin: 15px auto;
+        }
+
+        .page-header h2 {
+            font-size: 21px;
+        }
+
+        .summary-card {
+            padding: 20px;
+        }
+
+        .summary-card h3 {
+            font-size: 29px;
+        }
+    }
+</style>
+
+<div class="form-card kepala-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <div>
+            <h2>Semua Pengajuan Diteruskan</h2>
+            <p>
+                Pantau seluruh pengajuan masyarakat yang telah diteruskan
+                oleh Admin kepada Kepala Desa.
+            </p>
+        </div>
+
+        <div class="header-icon">
+            &#128203;
+        </div>
+    </div>
+
+    <!-- Ringkasan -->
+    <div class="summary-card">
+        <div>
+            <p>Total Seluruh Pengajuan Diteruskan</p>
+            <h3>{{ pengajuan|length }}</h3>
+        </div>
+
+        <div class="summary-icon">
+            &#128196;
+        </div>
+    </div>
+
+    <!-- Daftar Pengajuan -->
+    <div class="section-heading">
+        <h3>Daftar Pengajuan</h3>
+        <p>
+            Berikut merupakan riwayat pengajuan yang pernah diteruskan
+            kepada Kepala Desa.
+        </p>
+    </div>
 
     {% if pengajuan %}
-    <div style="overflow-x: auto;">
-        <table style="width: 100%; border-collapse: collapse;">
+
+    <div class="table-wrapper">
+        <table class="pengajuan-table">
             <thead>
                 <tr>
                     <th>No.</th>
@@ -27,6 +307,7 @@
                     <th>Jenis Layanan</th>
                     <th>Tanggal Pengajuan</th>
                     <th>Status</th>
+                    <th>Aksi</th>
                 </tr>
             </thead>
 
@@ -34,26 +315,59 @@
                 {% for item in pengajuan %}
                 <tr>
                     <td>{{ loop.index }}</td>
-                    <td>{{ item.nomor_pengajuan }}</td>
-                    <td>{{ item.nama }}</td>
-                    <td>{{ item.nama_layanan }}</td>
+
+                    <td class="nomor-pengajuan">
+                        {{ item.nomor_pengajuan }}
+                    </td>
+
+                    <td class="nama-pemohon">
+                        {{ item.nama }}
+                    </td>
+
+                    <td>
+                        {{ item.nama_layanan }}
+                    </td>
+
                     <td>
                         {{ item.tanggal_pengajuan.strftime('%d-%m-%Y')
-                        if item.tanggal_pengajuan else '-' }}
+                           if item.tanggal_pengajuan else '-' }}
                     </td>
+
                     <td>
-                        {{ item.status.replace('_', ' ').title() }}
+                        <span class="status-badge status-{{ item.status }}">
+                            {{ item.status.replace('_', ' ').title() }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <a class="detail-button"
+                            href="{{ url_for('detail_semua_pengajuan_kepala', id=item.id) }}">
+                            Lihat Detail
+                        </a>
                     </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+
     {% else %}
-        <p>Belum ada pengajuan yang diteruskan kepada Kepala Desa.</p>
+
+    <div class="empty-state">
+        <div class="empty-icon">&#128203;</div>
+        <h3>Belum Ada Pengajuan</h3>
+        <p>
+            Belum terdapat pengajuan yang diteruskan oleh Admin
+            kepada Kepala Desa.
+        </p>
+    </div>
+
     {% endif %}
 
-    <br>
-    <a href="{{ url_for('dashboard') }}">Kembali ke Dashboard</a>
+    <a class="back-link" href="{{ url_for('dashboard') }}">
+        &#8592; Kembali ke Dashboard
+    </a>
+
 </div>
+
 {% endblock %}

@@ -1,62 +1,323 @@
-  {% extends 'base.html' %}
 
-{% block title %}Rekap Pelayanan Desa{% endblock %}
+{% extends 'base.html' %}
+
+{% block title %}Rekap Pelayanan Desa - DesaMudah{% endblock %}
 
 {% block content %}
-<div class="form-card">
 
-    <h2>Rekap Pelayanan Desa</h2>
+<style>
+    .rekap-container {
+        width: 100%;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
 
-    <button onclick="window.print()" class="btn-cetak">
-        Cetak Laporan
-    </button>
+    .rekap-header {
+        background: linear-gradient(120deg, #244b3b, #39765a);
+        color: white;
+        padding: 28px 30px;
+        border-radius: 16px;
+        margin-bottom: 25px;
+    }
 
-    <p>
-        Halaman ini menampilkan ringkasan pengajuan masyarakat
-        yang pernah diteruskan oleh Admin kepada Kepala Desa.
-    </p>
+    .rekap-header h2 {
+        color: white;
+        margin: 0 0 9px;
+        font-size: 25px;
+    }
 
-    <hr>
+    .rekap-header p {
+        color: #e1eee5;
+        margin: 0;
+        line-height: 1.6;
+    }
 
-    <h3>Ringkasan Pengajuan</h3>
+    .rekap-header-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
 
-    <div class="layanan-item">
-        <h4>Total Pengajuan Diteruskan</h4>
-        <h2>{{ ringkasan.total_pengajuan }}</h2>
+    .btn-cetak {
+        background: white;
+        color: #28573e;
+        padding: 11px 18px;
+        border: none;
+        border-radius: 9px;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 13px;
+        transition: 0.2s;
+    }
+
+    .btn-cetak:hover {
+        background: #e8f2eb;
+    }
+
+    .rekap-section-title {
+        color: #28573e;
+        font-size: 19px;
+        margin: 27px 0 17px;
+    }
+
+    .rekap-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+    }
+
+    .rekap-card {
+        background: white;
+        border: 1px solid #e5ece7;
+        border-radius: 14px;
+        padding: 20px;
+        box-shadow: 0 4px 12px rgba(35, 75, 55, 0.05);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .rekap-card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 5px;
+        height: 100%;
+        background: #43815d;
+    }
+
+    .rekap-card.card-orange::before {
+        background: #e3a23b;
+    }
+
+    .rekap-card.card-blue::before {
+        background: #5b91c8;
+    }
+
+    .rekap-card.card-red::before {
+        background: #d76b6b;
+    }
+
+    .rekap-card.card-green::before {
+        background: #39865a;
+    }
+
+    .rekap-card p {
+        color: #78877e;
+        font-size: 12px;
+        margin: 0 0 12px;
+        line-height: 1.5;
+    }
+
+    .rekap-card h3 {
+        color: #28573e;
+        font-size: 30px;
+        margin: 0;
+    }
+
+    .rekap-table-wrapper {
+        overflow-x: auto;
+        border: 1px solid #e3ebe5;
+        border-radius: 13px;
+    }
+
+    .rekap-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .rekap-table th {
+        background: #edf5ef;
+        color: #315b46;
+        padding: 15px;
+        text-align: left;
+        font-size: 13px;
+    }
+
+    .rekap-table td {
+        padding: 15px;
+        border-bottom: 1px solid #edf0ed;
+        color: #46554c;
+        font-size: 13px;
+    }
+
+    .rekap-table tbody tr:hover {
+        background: #f7faf8;
+    }
+
+    .jumlah-badge {
+        display: inline-block;
+        background: #e2f1e7;
+        color: #286044;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 12px;
+    }
+
+    .rekap-empty {
+        text-align: center;
+        padding: 40px 20px;
+        background: #f5f9f6;
+        border: 1px dashed #cbded0;
+        border-radius: 13px;
+        color: #718078;
+    }
+
+    .rekap-empty h3 {
+        color: #315b46;
+        margin-bottom: 8px;
+    }
+
+    .rekap-back {
+        display: inline-block;
+        margin-top: 25px;
+        text-decoration: none;
+        color: #397052;
+        background: #eaf3ed;
+        padding: 10px 16px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .rekap-back:hover {
+        background: #dcece1;
+    }
+
+    @media (max-width: 600px) {
+        .rekap-header {
+            padding: 22px;
+        }
+
+        .rekap-header h2 {
+            font-size: 21px;
+        }
+
+        .rekap-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media print {
+        @page {
+            size: A4 portrait;
+            margin: 15mm;
+        }
+
+        body {
+            background: white !important;
+        }
+
+        .rekap-container {
+            max-width: 100% !important;
+        }
+
+        .rekap-header {
+            background: #e8f1eb !important;
+            color: #244b3b !important;
+            border: 1px solid #cbded0;
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+        }
+
+        .rekap-header h2,
+        .rekap-header p {
+            color: #244b3b !important;
+        }
+
+        .btn-cetak,
+        .rekap-back,
+        nav,
+        header,
+        footer {
+            display: none !important;
+        }
+
+        .form-card {
+            box-shadow: none !important;
+            border: none !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+
+        .rekap-card,
+        .rekap-table-wrapper {
+            break-inside: avoid;
+            box-shadow: none !important;
+        }
+
+        .rekap-table th {
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+        }
+    }
+</style>
+
+<div class="form-card rekap-container">
+
+    <div class="rekap-header">
+        <div class="rekap-header-actions">
+            <div>
+                <h2>Rekap Pelayanan Desa</h2>
+                <p>
+                    Ringkasan data pengajuan masyarakat yang pernah
+                    diteruskan oleh Admin kepada Kepala Desa.
+                </p>
+            </div>
+
+            <button onclick="window.print()" class="btn-cetak">
+                Cetak Laporan
+            </button>
+        </div>
     </div>
 
-    <div class="layanan-item">
-        <h4>Menunggu Persetujuan</h4>
-        <h2>{{ ringkasan.menunggu }}</h2>
+    <h3 class="rekap-section-title">Ringkasan Pengajuan</h3>
+
+    <div class="rekap-grid">
+
+        <div class="rekap-card">
+            <p>Total Pengajuan Diteruskan</p>
+            <h3>{{ ringkasan.total_pengajuan }}</h3>
+        </div>
+
+        <div class="rekap-card card-orange">
+            <p>Menunggu Persetujuan</p>
+            <h3>{{ ringkasan.menunggu }}</h3>
+        </div>
+
+        <div class="rekap-card card-blue">
+            <p>Sudah Disetujui Kepala Desa</p>
+            <h3>{{ ringkasan.disetujui }}</h3>
+        </div>
+
+        <div class="rekap-card card-red">
+            <p>Ditolak Kepala Desa</p>
+            <h3>{{ ringkasan.ditolak }}</h3>
+        </div>
+
+        <div class="rekap-card card-green">
+            <p>Pengajuan Selesai</p>
+            <h3>{{ ringkasan.selesai }}</h3>
+        </div>
+
     </div>
 
-    <div class="layanan-item">
-        <h4>Sudah Disetujui Kepala Desa</h4>
-        <h2>{{ ringkasan.disetujui }}</h2>
-    </div>
-
-    <div class="layanan-item">
-        <h4>Ditolak Kepala Desa</h4>
-        <h2>{{ ringkasan.ditolak }}</h2>
-    </div>
-
-    <div class="layanan-item">
-        <h4>Pengajuan Selesai</h4>
-        <h2>{{ ringkasan.selesai }}</h2>
-    </div>
-
-    <hr>
-
-    <h3>Rekap Berdasarkan Jenis Layanan</h3>
+    <h3 class="rekap-section-title">
+        Rekap Berdasarkan Jenis Layanan
+    </h3>
 
     {% if rekap_layanan %}
-    <div style="overflow-x: auto;">
-        <table style="width: 100%; border-collapse: collapse;">
+
+    <div class="rekap-table-wrapper">
+        <table class="rekap-table">
             <thead>
                 <tr>
-                    <th>No.</th>
+                    <th style="width: 10%;">No.</th>
                     <th>Nama Layanan</th>
-                    <th>Jumlah Pengajuan</th>
+                    <th style="width: 25%;">Jumlah Pengajuan</th>
                 </tr>
             </thead>
 
@@ -64,52 +325,31 @@
                 {% for item in rekap_layanan %}
                 <tr>
                     <td>{{ loop.index }}</td>
-                    <td>{{ item.nama_layanan }}</td>
-                    <td>{{ item.jumlah }}</td>
+                    <td><strong>{{ item.nama_layanan }}</strong></td>
+                    <td>
+                        <span class="jumlah-badge">
+                            {{ item.jumlah }} Pengajuan
+                        </span>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+
     {% else %}
-        <p>Belum ada data rekap pelayanan.</p>
+
+    <div class="rekap-empty">
+        <h3>Belum Ada Data Rekap</h3>
+        <p>Data pelayanan desa belum tersedia untuk ditampilkan.</p>
+    </div>
+
     {% endif %}
 
-    <br>
-
-    <a href="{{ url_for('dashboard') }}">
-        Kembali ke Dashboard
+    <a href="{{ url_for('dashboard') }}" class="rekap-back">
+        ← Kembali ke Dashboard
     </a>
 
 </div>
+
 {% endblock %}
-
-<style>
-.btn-cetak {
-    background-color: #2563eb;
-    color: white;
-    padding: 10px 18px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    margin-bottom: 20px;
-}
-
-@media print {
-    .btn-cetak,
-    nav,
-    header,
-    footer {
-        display: none !important;
-    }
-
-    body {
-        background: white !important;
-    }
-
-    .form-card {
-        box-shadow: none !important;
-        border: none !important;
-    }
-}
-</style>

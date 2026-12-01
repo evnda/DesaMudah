@@ -1,62 +1,283 @@
+
 {% extends 'base.html' %}
 
 {% block title %}Persetujuan Kepala Desa - DesaMudah{% endblock %}
 
 {% block content %}
 
-<div class="form-card">
+<style>
+    .approval-container {
+        width: 100%;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
 
-    <h2>Persetujuan Kepala Desa</h2>
+    .approval-header {
+        background: linear-gradient(120deg, #244b3b, #39765a);
+        color: white;
+        padding: 28px 30px;
+        border-radius: 16px;
+        margin-bottom: 24px;
+        position: relative;
+        overflow: hidden;
+    }
 
-    <p>
-        Daftar pengajuan masyarakat yang sudah diverifikasi
-        admin dan membutuhkan persetujuan kepala desa.
-    </p>
+    .approval-header h2 {
+        color: white;
+        margin: 0 0 9px;
+        font-size: 25px;
+    }
+
+    .approval-header p {
+        color: #e1eee5;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .approval-summary {
+        display: flex;
+        align-items: center;
+        gap: 17px;
+        background: #edf5ef;
+        border: 1px solid #d9e9de;
+        border-radius: 14px;
+        padding: 19px 22px;
+        margin-bottom: 25px;
+    }
+
+    .approval-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 13px;
+        background: #d5e9dc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #286044;
+        font-size: 23px;
+        flex-shrink: 0;
+    }
+
+    .approval-summary p {
+        margin: 0;
+        color: #557263;
+        font-size: 13px;
+    }
+
+    .approval-summary strong {
+        display: block;
+        color: #28573e;
+        font-size: 25px;
+        margin-top: 3px;
+    }
+
+    .approval-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+    }
+
+    .approval-card {
+        background: #ffffff;
+        border: 1px solid #e2ebe5;
+        border-radius: 15px;
+        padding: 22px;
+        box-shadow: 0 4px 13px rgba(35, 75, 55, 0.06);
+        transition: 0.2s ease;
+    }
+
+    .approval-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(35, 75, 55, 0.11);
+        border-color: #b8d5c2;
+    }
+
+    .approval-card h3 {
+        color: #28573e;
+        font-size: 18px;
+        margin: 0 0 17px;
+        padding-bottom: 13px;
+        border-bottom: 1px solid #e9f0eb;
+    }
+
+    .approval-info {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+    }
+
+    .approval-info p {
+        margin: 0;
+        color: #405449;
+        font-size: 13px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .approval-info small {
+        display: block;
+        color: #87958c;
+        font-size: 11px;
+        margin-bottom: 3px;
+    }
+
+    .approval-status {
+        display: inline-block;
+        background: #fff0d7;
+        color: #9a6516;
+        padding: 7px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        margin-top: 17px;
+    }
+
+    .approval-button {
+        display: block;
+        text-align: center;
+        text-decoration: none;
+        background: #347451;
+        color: white;
+        padding: 11px 15px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-top: 18px;
+        transition: 0.2s;
+    }
+
+    .approval-button:hover {
+        background: #245b3d;
+        color: white;
+    }
+
+    .approval-empty {
+        text-align: center;
+        padding: 50px 20px;
+        background: #f5f9f6;
+        border: 1px dashed #cbded0;
+        border-radius: 14px;
+        color: #718078;
+    }
+
+    .approval-empty .empty-icon {
+        font-size: 38px;
+        margin-bottom: 12px;
+    }
+
+    .approval-empty h3 {
+        color: #315b46;
+        margin-bottom: 8px;
+    }
+
+    .approval-back {
+        display: inline-block;
+        margin-top: 25px;
+        text-decoration: none;
+        color: #397052;
+        background: #eaf3ed;
+        padding: 10px 16px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .approval-back:hover {
+        background: #dcece1;
+    }
+
+    @media (max-width: 600px) {
+        .approval-header {
+            padding: 22px;
+        }
+
+        .approval-header h2 {
+            font-size: 21px;
+        }
+
+        .approval-list {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="form-card approval-container">
+
+    <div class="approval-header">
+        <h2>Persetujuan Kepala Desa</h2>
+        <p>
+            Periksa dan berikan keputusan terhadap pengajuan masyarakat
+            yang telah diverifikasi oleh admin desa.
+        </p>
+    </div>
+
+    <div class="approval-summary">
+        <div class="approval-icon">✓</div>
+        <div>
+            <p>Pengajuan Menunggu Persetujuan</p>
+            <strong>{{ pengajuan|length }}</strong>
+        </div>
+    </div>
 
     {% if pengajuan %}
 
-        {% for item in pengajuan %}
+        <div class="approval-list">
 
-        <div class="layanan-item">
+            {% for item in pengajuan %}
 
-            <h3>{{ item.nama_layanan }}</h3>
+            <div class="approval-card">
 
-            <p>
-                <strong>Nomor Pengajuan:</strong><br>
-                {{ item.nomor_pengajuan }}
-            </p>
+                <h3>{{ item.nama_layanan }}</h3>
 
-            <p>
-                <strong>Nama Pemohon:</strong><br>
-                {{ item.nama }}
-            </p>
+                <div class="approval-info">
 
-            <p>
-                <strong>Tanggal Pengajuan:</strong><br>
-                {{ item.tanggal_pengajuan }}
-            </p>
+                    <p>
+                        <small>Nomor Pengajuan</small>
+                        <strong>{{ item.nomor_pengajuan }}</strong>
+                    </p>
 
-            <p>
-                <strong>Status:</strong><br>
-                Menunggu Persetujuan Kepala Desa
-            </p>
+                    <p>
+                        <small>Nama Pemohon</small>
+                        <strong>{{ item.nama }}</strong>
+                    </p>
 
-            <a href="{{ url_for('detail_persetujuan', id=item.id) }}">
-                Periksa Pengajuan
-            </a>
+                    <p>
+                        <small>Tanggal Pengajuan</small>
+                        {{ item.tanggal_pengajuan.strftime('%d %B %Y') if item.tanggal_pengajuan else '-' }}
+                    </p>
+
+                </div>
+
+                <span class="approval-status">
+                    Menunggu Persetujuan
+                </span>
+
+                <a class="approval-button"
+                   href="{{ url_for('detail_persetujuan', id=item.id) }}">
+                    Periksa Pengajuan →
+                </a>
+
+            </div>
+
+            {% endfor %}
 
         </div>
 
-        {% endfor %}
-
     {% else %}
 
-        <p>Belum ada pengajuan yang menunggu persetujuan.</p>
+        <div class="approval-empty">
+            <div class="empty-icon">✓</div>
+            <h3>Tidak Ada Pengajuan</h3>
+            <p>
+                Saat ini belum ada pengajuan yang menunggu
+                persetujuan Kepala Desa.
+            </p>
+        </div>
 
     {% endif %}
 
-    <a href="{{ url_for('dashboard') }}">
-        Kembali ke Dashboard
+    <a href="{{ url_for('dashboard') }}" class="approval-back">
+        ← Kembali ke Dashboard
     </a>
 
 </div>

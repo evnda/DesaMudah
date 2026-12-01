@@ -1,48 +1,278 @@
+
 {% extends 'base.html' %}
 
 {% block title %}Informasi Layanan - DesaMudah{% endblock %}
 
 {% block content %}
 
-<div class="form-card">
-    <h2>Informasi Layanan Desa</h2>
+<style>
+    .layanan-page {
+        width: 100%;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
 
-    <p>
-        Temukan berbagai layanan administrasi yang tersedia
-        di DesaMudah. Pilih layanan untuk melihat informasi
-        dan persyaratan pengajuannya.
-    </p>
+    .layanan-header {
+        background: linear-gradient(120deg, #244b3b, #39765a);
+        padding: 30px;
+        border-radius: 17px;
+        color: white;
+        margin-bottom: 25px;
+    }
+
+    .layanan-header h2 {
+        color: white;
+        font-size: 25px;
+        margin: 0 0 10px;
+    }
+
+    .layanan-header p {
+        color: #e1eee5;
+        margin: 0;
+        line-height: 1.7;
+        max-width: 650px;
+    }
+
+    .layanan-info-banner {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        background: #edf5ef;
+        border: 1px solid #dcebe0;
+        border-radius: 13px;
+        padding: 17px 20px;
+        margin-bottom: 25px;
+    }
+
+    .layanan-info-icon {
+        width: 45px;
+        height: 45px;
+        flex-shrink: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #d8eadf;
+        border-radius: 12px;
+        font-size: 22px;
+    }
+
+    .layanan-info-banner p {
+        margin: 0;
+        color: #456b54;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .layanan-section-title {
+        color: #28573e;
+        font-size: 19px;
+        margin: 28px 0 17px;
+    }
+
+    .layanan-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 20px;
+    }
+
+    .layanan-card {
+        background: white;
+        border: 1px solid #e2ebe5;
+        border-radius: 15px;
+        padding: 22px;
+        box-shadow: 0 4px 13px rgba(35, 75, 55, 0.05);
+        display: flex;
+        flex-direction: column;
+        transition: 0.2s ease;
+    }
+
+    .layanan-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 9px 20px rgba(35, 75, 55, 0.10);
+        border-color: #b9d6c2;
+    }
+
+    .layanan-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .layanan-card-icon {
+        width: 48px;
+        height: 48px;
+        background: #e8f2eb;
+        border-radius: 13px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 23px;
+    }
+
+    .layanan-category {
+        background: #edf5ef;
+        color: #397052;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .layanan-card h3 {
+        color: #28573e;
+        font-size: 17px;
+        margin: 0 0 10px;
+        line-height: 1.5;
+    }
+
+    .layanan-description {
+        color: #718078;
+        font-size: 13px;
+        line-height: 1.7;
+        margin: 0 0 18px;
+        flex-grow: 1;
+    }
+
+    .layanan-estimasi {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #f5f8f6;
+        border-radius: 9px;
+        padding: 11px 12px;
+        color: #587263;
+        font-size: 12px;
+        margin-bottom: 17px;
+    }
+
+    .layanan-detail-button {
+        display: block;
+        text-align: center;
+        text-decoration: none;
+        background: #347451;
+        color: white;
+        padding: 11px 15px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+
+    .layanan-detail-button:hover {
+        background: #245b3d;
+        color: white;
+    }
+
+    .layanan-empty {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 45px 20px;
+        background: #f5f9f6;
+        border: 1px dashed #cbded0;
+        border-radius: 14px;
+    }
+
+    .layanan-empty h3 {
+        color: #315b46;
+        margin-bottom: 8px;
+    }
+
+    .layanan-empty p {
+        color: #718078;
+        font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+        .layanan-header {
+            padding: 22px;
+        }
+
+        .layanan-header h2 {
+            font-size: 21px;
+        }
+
+        .layanan-container {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="form-card layanan-page">
+
+    <div class="layanan-header">
+        <h2>Informasi Layanan Desa</h2>
+        <p>
+            Temukan berbagai layanan administrasi yang tersedia
+            di DesaMudah. Pelajari informasi dan persyaratan
+            sebelum mengajukan layanan.
+        </p>
+    </div>
+
+    <div class="layanan-info-banner">
+        <div class="layanan-info-icon">ℹ️</div>
+        <p>
+            Pilih layanan yang kamu butuhkan untuk mengetahui
+            deskripsi, persyaratan dokumen, dan estimasi waktu
+            penyelesaiannya.
+        </p>
+    </div>
+
+    <h3 class="layanan-section-title">
+        Layanan yang Tersedia
+    </h3>
 
     <div class="layanan-container">
 
         {% for item in layanan %}
 
-        <div class="layanan-item">
+        <div class="layanan-card">
+
+            <div class="layanan-card-top">
+                <div class="layanan-card-icon">📄</div>
+
+                <span class="layanan-category">
+                    {{ item.kategori or 'Administrasi' }}
+                </span>
+            </div>
 
             <h3>{{ item.nama_layanan }}</h3>
 
-            <p>{{ item.kategori }}</p>
-
-            <p>{{ item.deskripsi or 'Informasi layanan tersedia.' }}</p>
-
-            <p>
-                Estimasi:
-                {{ item.estimasi_hari or 3 }} hari kerja
+            <p class="layanan-description">
+                {{ item.deskripsi or 'Informasi layanan tersedia.' }}
             </p>
 
-            <a href="{{ url_for('detail_layanan', id=item.id) }}">
-                Lihat Detail
+            <div class="layanan-estimasi">
+                <span>🕒</span>
+                <span>
+                    Estimasi penyelesaian:
+                    <strong>{{ item.estimasi_hari or 3 }} hari kerja</strong>
+                </span>
+            </div>
+
+            <a class="layanan-detail-button"
+               href="{{ url_for('detail_layanan', id=item.id) }}">
+                Lihat Detail Layanan →
             </a>
 
         </div>
 
         {% else %}
 
-        <p>Belum ada layanan yang tersedia.</p>
+        <div class="layanan-empty">
+            <div style="font-size: 38px; margin-bottom: 12px;">📋</div>
+            <h3>Belum Ada Layanan</h3>
+            <p>
+                Saat ini belum ada informasi layanan yang tersedia.
+                Silakan kunjungi kembali halaman ini nanti.
+            </p>
+        </div>
 
         {% endfor %}
 
     </div>
+
 </div>
 
 {% endblock %}

@@ -1,110 +1,490 @@
+
 {% extends 'base.html' %}
 
-{% block title %}Detail Persetujuan - DesaMudah{% endblock %}
+{% block title %}Pemeriksaan Pengajuan - DesaMudah{% endblock %}
 
 {% block content %}
 
-<div class="form-card">
+<style>
+    .approval-page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 10px 0 35px;
+        color: #263b32;
+    }
 
-    <h2>Pemeriksaan Pengajuan</h2>
+    .approval-header {
+        margin-bottom: 24px;
+    }
 
-    <h3>{{ pengajuan.nama_layanan }}</h3>
+    .approval-header h2 {
+        color: #245c46;
+        font-size: 27px;
+        margin: 0 0 7px;
+    }
 
-    <p>
-        <strong>Nomor Pengajuan:</strong><br>
-        {{ pengajuan.nomor_pengajuan }}
-    </p>
+    .approval-header p {
+        color: #718078;
+        font-size: 14px;
+        margin: 0;
+    }
 
-    <p>
-        <strong>Nama Pemohon:</strong><br>
-        {{ pengajuan.nama }}
-    </p>
+    .approval-card {
+        background: #fff;
+        border: 1px solid #e3eee7;
+        border-radius: 15px;
+        padding: 24px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(35, 83, 61, .05);
+    }
 
-    <p>
-        <strong>Email:</strong><br>
-        {{ pengajuan.email }}
-    </p>
+    .identity-card {
+        background: linear-gradient(120deg, #eaf6ee, #f4f9f6);
+        border-color: #d9eadf;
+    }
 
-    <p>
-        <strong>Status:</strong><br>
-        Menunggu Persetujuan Kepala Desa
-    </p>
+    .identity-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
 
-    <hr>
+    .identity-card h3 {
+        color: #245c46;
+        font-size: 20px;
+        margin: 0 0 8px;
+    }
 
-    <h3>Data Formulir</h3>
+    .identity-number {
+        color: #718078;
+        font-size: 13px;
+        margin: 0;
+    }
 
-    {% for key, value in data_formulir.items() %}
-        <p>
-            <strong>{{ key.replace('_', ' ').title() }}:</strong><br>
-            {{ value }}
-        </p>
-    {% endfor %}
+    .status-badge {
+        display: inline-block;
+        padding: 8px 14px;
+        border-radius: 30px;
+        background: #fff2d8;
+        color: #94620b;
+        font-size: 12px;
+        font-weight: 700;
+    }
 
-    <hr>
+    .section-title {
+        color: #245c46;
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0 0 20px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #e8efe9;
+    }
 
-    <h3>Dokumen Persyaratan</h3>
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px 30px;
+    }
 
-    {% if dokumen %}
-        {% for file in dokumen %}
-            <div class="layanan-item">
-                <p><strong>{{ file.nama_file }}</strong></p>
-                <p>Tipe: {{ file.tipe_file }}</p>
-                <p>Ukuran: {{ file.ukuran_file }} byte</p>
+    .info-item label {
+        display: block;
+        color: #829087;
+        font-size: 12px;
+        margin-bottom: 6px;
+    }
+
+    .info-item p {
+        color: #34483d;
+        font-size: 14px;
+        font-weight: 600;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .document-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .document-item {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 14px;
+        border: 1px solid #e5eee8;
+        background: #f9fcfa;
+        border-radius: 11px;
+    }
+
+    .document-icon {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #e6f3e9;
+        color: #367653;
+        border-radius: 10px;
+        font-size: 19px;
+        flex-shrink: 0;
+    }
+
+    .document-info strong {
+        display: block;
+        color: #34483d;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .document-info span {
+        display: block;
+        color: #849087;
+        font-size: 12px;
+        margin-top: 4px;
+    }
+
+    .empty-state {
+        padding: 18px;
+        background: #f8fbf9;
+        border-radius: 10px;
+        color: #829087;
+        font-size: 14px;
+        text-align: center;
+    }
+
+    .timeline {
+        position: relative;
+        padding-left: 27px;
+    }
+
+    .timeline-item {
+        position: relative;
+        padding: 0 0 25px 15px;
+        border-left: 2px solid #dcebe1;
+    }
+
+    .timeline-item:last-child {
+        border-left-color: transparent;
+        padding-bottom: 0;
+    }
+
+    .timeline-dot {
+        position: absolute;
+        left: -9px;
+        top: 2px;
+        width: 16px;
+        height: 16px;
+        background: #3b8b60;
+        border: 3px solid #e3f1e7;
+        border-radius: 50%;
+    }
+
+    .timeline-item h4 {
+        color: #315e45;
+        font-size: 14px;
+        margin: 0 0 8px;
+    }
+
+    .timeline-item p {
+        color: #718078;
+        font-size: 13px;
+        margin: 5px 0;
+    }
+
+    .decision-card {
+        background: #f3f9f5;
+        border: 1px solid #dcebe1;
+    }
+
+    .decision-description {
+        color: #718078;
+        font-size: 13px;
+        margin: -8px 0 18px;
+        line-height: 1.6;
+    }
+
+    .decision-card label {
+        display: block;
+        color: #315e45;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 9px;
+    }
+
+    .decision-card textarea {
+        width: 100%;
+        min-height: 115px;
+        padding: 13px 15px;
+        border: 1px solid #d5e5da;
+        border-radius: 10px;
+        background: white;
+        color: #34483d;
+        font-family: inherit;
+        font-size: 14px;
+        resize: vertical;
+        box-sizing: border-box;
+        outline: none;
+    }
+
+    .decision-card textarea:focus {
+        border-color: #43845c;
+        box-shadow: 0 0 0 3px rgba(67, 132, 92, .1);
+    }
+
+    .decision-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+    }
+
+    .decision-button {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 9px;
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .approve-button {
+        background: #347b54;
+    }
+
+    .approve-button:hover {
+        background: #286441;
+    }
+
+    .reject-button {
+        background: #c65353;
+    }
+
+    .reject-button:hover {
+        background: #a83e3e;
+    }
+
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 19px;
+        border-radius: 9px;
+        background: #e9f3ec;
+        color: #347b54 !important;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        transition: .2s;
+    }
+
+    .back-button:hover {
+        background: #dcebe1;
+    }
+
+    @media (max-width: 650px) {
+        .approval-card {
+            padding: 18px;
+        }
+
+        .approval-header h2 {
+            font-size: 22px;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+            gap: 17px;
+        }
+
+        .identity-top {
+            flex-direction: column;
+        }
+
+        .decision-actions {
+            flex-direction: column;
+        }
+
+        .decision-button {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="approval-page">
+
+    <div class="approval-header">
+        <h2>Pemeriksaan Pengajuan</h2>
+        <p>Periksa informasi dan persyaratan sebelum memberikan keputusan persetujuan.</p>
+    </div>
+
+    <!-- Identitas Pengajuan -->
+    <div class="approval-card identity-card">
+        <div class="identity-top">
+            <div>
+                <h3>{{ pengajuan.nama_layanan }}</h3>
+                <p class="identity-number">
+                    Nomor Pengajuan: {{ pengajuan.nomor_pengajuan }}
+                </p>
             </div>
-        {% endfor %}
-    {% else %}
-        <p>Belum ada dokumen.</p>
-    {% endif %}
 
-    <hr>
-
-    <h3>Riwayat Pengajuan</h3>
-
-    {% for item in riwayat %}
-        <div class="layanan-item">
-            <p><strong>{{ item.status.replace('_', ' ').title() }}</strong></p>
-            <p>Petugas: {{ item.nama_aktor or 'Sistem' }}</p>
-            <p>Catatan: {{ item.catatan or '-' }}</p>
-            <p>Waktu: {{ item.created_at }}</p>
+            <span class="status-badge">
+                Menunggu Persetujuan Kepala Desa
+            </span>
         </div>
-    {% endfor %}
+    </div>
 
+    <!-- Informasi Pemohon -->
+    <div class="approval-card">
+        <h3 class="section-title">Informasi Pemohon</h3>
 
-<hr>
+        <div class="info-grid">
+            <div class="info-item">
+                <label>Nama Pemohon</label>
+                <p>{{ pengajuan.nama }}</p>
+            </div>
 
-<h3>Keputusan Kepala Desa</h3>
+            <div class="info-item">
+                <label>Email</label>
+                <p>{{ pengajuan.email }}</p>
+            </div>
+        </div>
+    </div>
 
-<form method="POST"
-      action="{{ url_for('proses_persetujuan', id=pengajuan.id) }}">
+    <!-- Data Formulir -->
+    <div class="approval-card">
+        <h3 class="section-title">Data Formulir</h3>
 
-    <label for="catatan">Catatan / Alasan Keputusan:</label>
+        {% if data_formulir %}
+            <div class="info-grid">
+                {% for key, value in data_formulir.items() %}
+                    <div class="info-item">
+                        <label>{{ key.replace('_', ' ').title() }}</label>
+                        <p>{{ value if value else '-' }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                Tidak ada data formulir.
+            </div>
+        {% endif %}
+    </div>
 
-    <textarea
-        name="catatan"
-        id="catatan"
-        rows="4"
-        placeholder="Isi alasan jika pengajuan ditolak..."
-    ></textarea>
+    <!-- Dokumen Persyaratan -->
+    <div class="approval-card">
+        <h3 class="section-title">Dokumen Persyaratan</h3>
 
-    <br><br>
+        {% if dokumen %}
+            <div class="document-list">
+                {% for file in dokumen %}
+                    <div class="document-item">
+                        <div class="document-icon">▤</div>
 
-    <button type="submit"
-            name="keputusan"
-            value="disetujui">
-        Setujui Pengajuan
-    </button>
+                        <div class="document-info">
+                            <strong>{{ file.nama_file }}</strong>
+                            <span>
+                                {{ file.tipe_file }} ·
+                                {{ "%.1f"|format(file.ukuran_file / 1024) }} KB
+                            </span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                Belum ada dokumen persyaratan.
+            </div>
+        {% endif %}
+    </div>
 
-    <button type="submit"
-            name="keputusan"
-            value="ditolak">
-        Tolak Pengajuan
-    </button>
+    <!-- Riwayat Pengajuan -->
+    <div class="approval-card">
+        <h3 class="section-title">Riwayat Pengajuan</h3>
 
-</form>
+        {% if riwayat %}
+            <div class="timeline">
+                {% for item in riwayat %}
+                    <div class="timeline-item">
+                        <span class="timeline-dot"></span>
 
-    <a href="{{ url_for('daftar_persetujuan') }}">
-        Kembali ke Daftar Persetujuan
+                        <h4>
+                            {{ item.status.replace('_', ' ').title() }}
+                        </h4>
+
+                        <p>
+                            <strong>Petugas:</strong>
+                            {{ item.nama_aktor or 'Sistem' }}
+                        </p>
+
+                        <p>
+                            <strong>Catatan:</strong>
+                            {{ item.catatan or '-' }}
+                        </p>
+
+                        <p>
+                            <strong>Waktu:</strong>
+                            {{ item.created_at }}
+                        </p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                Belum ada riwayat pengajuan.
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Keputusan Kepala Desa -->
+    <div class="approval-card decision-card">
+        <h3 class="section-title">Keputusan Kepala Desa</h3>
+
+        <p class="decision-description">
+            Setelah memeriksa data dan dokumen persyaratan,
+            berikan keputusan terhadap pengajuan masyarakat.
+            Tambahkan catatan apabila diperlukan.
+        </p>
+
+        <form method="POST"
+              action="{{ url_for('proses_persetujuan', id=pengajuan.id) }}">
+
+            <label for="catatan">
+                Catatan / Alasan Keputusan
+            </label>
+
+            <textarea
+                name="catatan"
+                id="catatan"
+                placeholder="Tuliskan catatan atau alasan jika pengajuan ditolak..."
+            ></textarea>
+
+            <div class="decision-actions">
+                <button type="submit"
+                        name="keputusan"
+                        value="disetujui"
+                        class="decision-button approve-button"
+                        onclick="return confirm('Apakah kamu yakin ingin menyetujui pengajuan ini?')">
+                    ✓ Setujui Pengajuan
+                </button>
+
+                <button type="submit"
+                        name="keputusan"
+                        value="ditolak"
+                        class="decision-button reject-button"
+                        onclick="return confirm('Apakah kamu yakin ingin menolak pengajuan ini?')">
+                    ✕ Tolak Pengajuan
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <a href="{{ url_for('daftar_persetujuan') }}" class="back-button">
+        ← Kembali ke Daftar Persetujuan
     </a>
 
 </div>

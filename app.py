@@ -907,6 +907,7 @@ def admin_lihat_dokumen(id):
 
     return send_file(path_file, as_attachment=False)
 
+
 @app.route('/admin/status-pengajuan')
 def admin_status_pengajuan():
     if 'user_id' not in session:
@@ -933,6 +934,7 @@ def admin_status_pengajuan():
     cursor = conn.cursor(dictionary=True)
 
     try:
+        # Mengambil data pengajuan sesuai filter
         cursor.execute("""
             SELECT
                 p.id,
@@ -951,6 +953,25 @@ def admin_status_pengajuan():
 
         daftar_pengajuan = cursor.fetchall()
 
+        # Menghitung jumlah pengajuan setiap status
+        cursor.execute("""
+            SELECT status, COUNT(*) AS jumlah
+            FROM pengajuan
+            GROUP BY status
+        """)
+
+        hasil_jumlah = cursor.fetchall()
+
+        jumlah_status = {
+            status: 0 for status in daftar_status
+        }
+
+        for item in hasil_jumlah:
+            if item['status'] in jumlah_status:
+                jumlah_status[item['status']] = item['jumlah']
+
+        jumlah_semua = sum(jumlah_status.values())
+
     finally:
         cursor.close()
         conn.close()
@@ -959,7 +980,9 @@ def admin_status_pengajuan():
         'admin_status_pengajuan.html',
         pengajuan=daftar_pengajuan,
         status_filter=status_filter,
-        daftar_status=daftar_status
+        daftar_status=daftar_status,
+        jumlah_status=jumlah_status,
+        jumlah_semua=jumlah_semua
     )
 
 
@@ -1308,7 +1331,54 @@ def detail_admin_pengajuan(id):
         data_formulir=data_formulir
     )
 
+@app.route('/pengajuan/<int:id>/hasil-dokumen')
+def hasil_dokumen(id):
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
 
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    try:
+        cursor.execute("""
+            SELECT user_id, hasil_dokumen
+            FROM pengajuan
+            WHERE id = %s
+        """, (id,))
+
+        pengajuan = cursor.fetchone()
+
+    finally:
+        cursor.close()
+        conn.close()
+
+    if not pengajuan or not pengajuan['hasil_dokumen']:
+        return "Dokumen hasil belum tersedia.", 404
+
+    role = session.get('role')
+
+    # Masyarakat hanya boleh melihat dokumen pengajuannya sendiri.
+    if role == 'masyarakat' and pengajuan['user_id'] != session.get('user_id'):
+        return "Akses dokumen ditolak.", 403
+
+    if role not in ['masyarakat', 'admin', 'kepala_desa']:
+        return "Akses dokumen ditolak.", 403
+
+    folder_hasil = os.path.abspath(
+        os.path.join(app.root_path, 'uploads', 'hasil')
+    )
+
+    path_file = os.path.abspath(
+        os.path.join(folder_hasil, pengajuan['hasil_dokumen'])
+    )
+
+    if os.path.commonpath([folder_hasil, path_file]) != folder_hasil:
+        return "Akses dokumen ditolak.", 403
+
+    if not os.path.isfile(path_file):
+        return "File tidak ditemukan.", 404
+
+    return send_file(path_file, as_attachment=False)
 
 @app.route('/kepala/persetujuan')
 def daftar_persetujuan():
@@ -1715,6 +1785,83 @@ def semua_pengajuan_kepala():
         'semua_pengajuan_kepala.html',
         pengajuan=daftar_pengajuan
     )
+
+@app.route('/kepala/semua-pengajuan/<int:id>')
+def detail_semua_pengajuan_kepala(id):
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+
+    if session.get('role') != 'kepala_desa':
+        return redirect(url_for('dashboard'))
+
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    try:
+        # Mengambil informasi pengajuan dan pemohon
+        cursor.execute("""
+            SELECT
+                p.*,
+                u.nama,
+                u.email,
+                l.nama_layanan
+            FROM pengajuan p
+            JOIN users u ON p.user_id = u.id
+            JOIN layanan l ON p.layanan_id = l.id
+            WHERE p.id = %s
+            AND EXISTS (
+                SELECT 1
+                FROM riwayat_status rs
+                WHERE rs.pengajuan_id = p.id
+                AND rs.status = 'menunggu_persetujuan'
+            )
+        """, (id,))
+
+        pengajuan = cursor.fetchone()
+
+        if not pengajuan:
+            return "Pengajuan tidak ditemukan.", 404
+
+        # Mengambil dokumen persyaratan
+        cursor.execute("""
+            SELECT *
+            FROM dokumen_pengajuan
+            WHERE pengajuan_id = %s
+        """, (id,))
+
+        dokumen = cursor.fetchall()
+
+        # Mengambil riwayat status dan nama aktor
+        cursor.execute("""
+            SELECT
+                rs.*,
+                u.nama AS nama_aktor
+            FROM riwayat_status rs
+            LEFT JOIN users u ON rs.aktor_id = u.id
+            WHERE rs.pengajuan_id = %s
+            ORDER BY rs.created_at ASC
+        """, (id,))
+
+        riwayat = cursor.fetchall()
+
+        # Mengolah data formulir
+        data_formulir = pengajuan.get('data_formulir') or {}
+
+        if isinstance(data_formulir, str):
+            import json
+            data_formulir = json.loads(data_formulir)
+
+        return render_template(
+            'detail_semua_pengajuan_kepala.html',
+            pengajuan=pengajuan,
+            dokumen=dokumen,
+            riwayat=riwayat,
+            data_formulir=data_formulir
+        )
+
+    finally:
+        cursor.close()
+        conn.close()
 
 
 @app.route('/kepala/rekap-pelayanan')

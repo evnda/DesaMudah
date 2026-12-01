@@ -5,53 +5,380 @@
 
 {% block content %}
 
-<div class="form-card">
+<style>
+    .detail-layanan-container {
+        width: 100%;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
 
-    <h2>{{ layanan.nama_layanan }}</h2>
+    .detail-header {
+        background: linear-gradient(120deg, #244b3b, #39765a);
+        padding: 30px;
+        border-radius: 17px;
+        color: white;
+        margin-bottom: 23px;
+    }
 
-    <p>
-        <strong>Kategori:</strong>
-        {{ layanan.kategori }}
-    </p>
+    .detail-header h2 {
+        color: white;
+        font-size: 25px;
+        margin: 12px 0 8px;
+    }
 
-    <h3>Deskripsi Layanan</h3>
-    <p>{{ layanan.deskripsi or 'Belum tersedia.' }}</p>
+    .detail-header p {
+        color: #e1eee5;
+        margin: 0;
+        line-height: 1.6;
+    }
 
-    <h3>Persyaratan Dokumen</h3>
+    .detail-category {
+        display: inline-block;
+        background: rgba(255,255,255,0.18);
+        color: white;
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
 
-    {% if persyaratan %}
-        <ul>
-            {% for item in persyaratan %}
-                <li>
-                    <strong>{{ item.nama_persyaratan }}</strong>
-                    <p>{{ item.keterangan or '-' }}</p>
-                </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p>Belum ada persyaratan yang tersedia.</p>
-    {% endif %}
+    .detail-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 290px;
+        gap: 20px;
+        align-items: start;
+    }
 
-    <h3>Prosedur Pengajuan</h3>
-    <p>{{ layanan.prosedur or 'Belum tersedia.' }}</p>
+    .detail-main {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
 
-    <h3>Estimasi Waktu</h3>
-    <p>{{ layanan.estimasi_hari or 3 }} hari kerja</p>
+    .detail-section {
+        background: white;
+        border: 1px solid #e4ece6;
+        border-radius: 14px;
+        padding: 23px;
+        box-shadow: 0 4px 12px rgba(35, 75, 55, 0.04);
+    }
 
-    {% if layanan.perlu_persetujuan %}
-        <p>Layanan ini memerlukan persetujuan Kepala Desa.</p>
-    {% else %}
-        <p>Layanan ini diproses oleh petugas desa.</p>
-    {% endif %}
+    .detail-section h3 {
+        color: #28573e;
+        font-size: 17px;
+        margin: 0 0 15px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #edf1ed;
+    }
 
-{% if session.get('role') == 'masyarakat' %}
-    <a href="{{ url_for('ajukan_layanan', id=layanan.id) }}">
-        <button type="button">Ajukan Layanan Ini</button>
-    </a>
-{% endif %}
+    .detail-section p {
+        color: #58675e;
+        font-size: 13px;
+        line-height: 1.8;
+        margin: 0;
+        white-space: pre-line;
+    }
 
-    <a href="{{ url_for('daftar_layanan') }}">
-        Kembali ke Daftar Layanan
+    .persyaratan-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .persyaratan-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 13px;
+        background: #f5f9f6;
+        border: 1px solid #e7efe9;
+        border-radius: 10px;
+    }
+
+    .persyaratan-check {
+        width: 27px;
+        height: 27px;
+        flex-shrink: 0;
+        background: #dceee2;
+        color: #32704d;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+    }
+
+    .persyaratan-item strong {
+        color: #355c44;
+        font-size: 13px;
+    }
+
+    .persyaratan-item p {
+        color: #7b8980;
+        font-size: 12px;
+        margin-top: 4px;
+    }
+
+    .detail-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .detail-info-card {
+        background: #edf5ef;
+        border: 1px solid #dcebe0;
+        border-radius: 14px;
+        padding: 20px;
+    }
+
+    .detail-info-card h3 {
+        color: #28573e;
+        font-size: 16px;
+        margin: 0 0 16px;
+    }
+
+    .estimasi-number {
+        font-size: 31px;
+        font-weight: 700;
+        color: #347451;
+        margin-bottom: 3px;
+    }
+
+    .estimasi-label {
+        font-size: 12px;
+        color: #718078;
+    }
+
+    .detail-divider {
+        border: none;
+        border-top: 1px solid #d6e6da;
+        margin: 17px 0;
+    }
+
+    .approval-info {
+        background: #fff4df;
+        border: 1px solid #f3e3bd;
+        border-radius: 10px;
+        padding: 13px;
+        color: #92651f;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .approval-info.normal {
+        background: #e8f2eb;
+        border-color: #d5e7da;
+        color: #386548;
+    }
+
+    .detail-action {
+        background: white;
+        border: 1px solid #e4ece6;
+        border-radius: 14px;
+        padding: 19px;
+    }
+
+    .detail-action p {
+        color: #718078;
+        font-size: 12px;
+        line-height: 1.6;
+        margin: 0 0 15px;
+    }
+
+    .btn-ajukan {
+        display: block;
+        text-align: center;
+        text-decoration: none;
+        background: #347451;
+        color: white;
+        padding: 13px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 700;
+        transition: 0.2s;
+    }
+
+    .btn-ajukan:hover {
+        background: #245b3d;
+        color: white;
+    }
+
+    .btn-kembali {
+        display: inline-block;
+        text-decoration: none;
+        color: #397052;
+        background: #eaf3ed;
+        padding: 10px 15px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-top: 23px;
+    }
+
+    .btn-kembali:hover {
+        background: #dcece1;
+    }
+
+    @media (max-width: 800px) {
+        .detail-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .detail-sidebar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @media (max-width: 550px) {
+        .detail-header {
+            padding: 22px;
+        }
+
+        .detail-header h2 {
+            font-size: 21px;
+        }
+
+        .detail-sidebar {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="form-card detail-layanan-container">
+
+    <div class="detail-header">
+        <span class="detail-category">
+            {{ layanan.kategori or 'Layanan Administrasi' }}
+        </span>
+
+        <h2>{{ layanan.nama_layanan }}</h2>
+
+        <p>
+            Informasi lengkap mengenai layanan administrasi
+            yang tersedia di DesaMudah.
+        </p>
+    </div>
+
+    <div class="detail-layout">
+
+        <div class="detail-main">
+
+            <div class="detail-section">
+                <h3>📋 Deskripsi Layanan</h3>
+
+                <p>{{ layanan.deskripsi or 'Belum tersedia.' }}</p>
+            </div>
+
+            <div class="detail-section">
+                <h3>📁 Persyaratan Dokumen</h3>
+
+                {% if persyaratan %}
+
+                    <ul class="persyaratan-list">
+
+                        {% for item in persyaratan %}
+
+                        <li class="persyaratan-item">
+
+                            <div class="persyaratan-check">✓</div>
+
+                            <div>
+                                <strong>{{ item.nama_persyaratan }}</strong>
+                                <p>{{ item.keterangan or 'Tidak ada keterangan tambahan.' }}</p>
+                            </div>
+
+                        </li>
+
+                        {% endfor %}
+
+                    </ul>
+
+                {% else %}
+
+                    <p>Belum ada persyaratan dokumen yang tersedia.</p>
+
+                {% endif %}
+            </div>
+
+            <div class="detail-section">
+                <h3>📝 Prosedur Pengajuan</h3>
+
+                <p>{{ layanan.prosedur or 'Belum tersedia.' }}</p>
+            </div>
+
+        </div>
+
+        <div class="detail-sidebar">
+
+            <div class="detail-info-card">
+
+                <h3>Informasi Pelayanan</h3>
+
+                <div class="estimasi-number">
+                    {{ layanan.estimasi_hari or 3 }}
+                </div>
+
+                <div class="estimasi-label">
+                    Hari kerja estimasi penyelesaian
+                </div>
+
+                <hr class="detail-divider">
+
+                {% if layanan.perlu_persetujuan %}
+
+                    <div class="approval-info">
+                        <strong>ℹ️ Membutuhkan Persetujuan</strong>
+                        <p>
+                            Pengajuan ini memerlukan persetujuan
+                            Kepala Desa sebelum diproses lebih lanjut.
+                        </p>
+                    </div>
+
+                {% else %}
+
+                    <div class="approval-info normal">
+                        <strong>✓ Diproses Petugas Desa</strong>
+                        <p>
+                            Pengajuan ini diproses oleh petugas
+                            administrasi desa.
+                        </p>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            {% if session.get('role') == 'masyarakat' %}
+
+            <div class="detail-action">
+                <h3 style="color:#28573e; font-size:16px; margin:0 0 9px;">
+                    Ajukan Layanan
+                </h3>
+
+                <p>
+                    Pastikan persyaratan dokumen sudah disiapkan
+                    sebelum mengirim pengajuan.
+                </p>
+
+                <a class="btn-ajukan"
+                   href="{{ url_for('ajukan_layanan', id=layanan.id) }}">
+                    Ajukan Layanan Ini →
+                </a>
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <a href="{{ url_for('daftar_layanan') }}" class="btn-kembali">
+        ← Kembali ke Daftar Layanan
     </a>
 
 </div>

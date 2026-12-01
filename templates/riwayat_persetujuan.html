@@ -1,18 +1,153 @@
 
 {% extends 'base.html' %}
 
-{% block title %}Riwayat Persetujuan{% endblock %}
+{% block title %}Riwayat Persetujuan - DesaMudah{% endblock %}
 
 {% block content %}
-<div class="form-card">
-    <h2>Riwayat Persetujuan</h2>
-    <p>Daftar pengajuan yang sudah diputuskan oleh Kepala Desa.</p>
 
-    <p>Jumlah riwayat: <strong>{{ pengajuan|length }}</strong></p>
+<style>
+    .history-header {
+        margin-bottom: 24px;
+    }
+
+    .history-header h2 {
+        margin-bottom: 8px;
+        color: #244b3b;
+    }
+
+    .history-summary {
+        background: linear-gradient(135deg, #e5f3eb, #f0f7f3);
+        border: 1px solid #d5e8dc;
+        border-radius: 14px;
+        padding: 20px 24px;
+        margin: 20px 0 25px;
+    }
+
+    .history-summary p {
+        margin: 0;
+        color: #527263;
+    }
+
+    .history-summary strong {
+        display: block;
+        font-size: 28px;
+        color: #245b43;
+        margin-top: 5px;
+    }
+
+  .history-table-wrapper {
+    width: 100%;
+    overflow-x: visible;
+    border-radius: 12px;
+    border: 1px solid #e5eae7;
+}
+
+    .history-table {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+        min-width: 0;
+    }
+
+    .history-table th,
+    .history-table td {
+        overflow-wrap: anywhere;
+        word-break: normal;
+    }
+
+    .history-table th {
+        background: #edf5ef;
+        color: #315b46;
+        padding: 14px;
+        text-align: left;
+        font-size: 13px;
+    }
+
+    .history-table td {
+        padding: 14px;
+        border-bottom: 1px solid #edf0ed;
+        color: #46554c;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .history-table tbody tr:hover {
+        background: #f8fbf9;
+    }
+
+    .decision-badge {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .decision-approved {
+        background: #dcf4e5;
+        color: #217346;
+    }
+
+    .decision-rejected {
+        background: #fde5e5;
+        color: #b83232;
+    }
+
+    .decision-other {
+        background: #edf0f2;
+        color: #58636d;
+    }
+
+    .history-note {
+        max-width: 230px;
+        line-height: 1.5;
+    }
+
+    .history-empty {
+        text-align: center;
+        padding: 45px 20px;
+        color: #718078;
+        background: #f8faf9;
+        border-radius: 12px;
+        border: 1px dashed #d6e2da;
+    }
+
+    .history-back {
+        display: inline-block;
+        margin-top: 22px;
+        padding: 10px 17px;
+        background: #e8f1eb;
+        color: #315b46;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13px;
+    }
+
+    .history-back:hover {
+        background: #d8e9dd;
+    }
+</style>
+
+<div class="form-card" style="width: 100%; max-width: 1400px; margin: 0 auto; box-sizing: border-box;">
+    <div class="history-header">
+        <h2>Riwayat Persetujuan</h2>
+        <p>
+            Daftar pengajuan masyarakat yang telah mendapatkan keputusan
+            dari Kepala Desa.
+        </p>
+    </div>
+
+    <div class="history-summary">
+        <p>Total pengajuan yang telah diputuskan</p>
+        <strong>{{ pengajuan|length }}</strong>
+    </div>
 
     {% if pengajuan %}
-    <div style="overflow-x: auto;">
-        <table style="width: 100%; border-collapse: collapse;">
+
+    <div class="history-table-wrapper">
+        <table class="history-table">
             <thead>
                 <tr>
                     <th>No.</th>
@@ -23,25 +158,65 @@
                     <th>Catatan</th>
                 </tr>
             </thead>
+
             <tbody>
                 {% for item in pengajuan %}
+                {% set keputusan = item.keputusan|lower %}
+
                 <tr>
                     <td>{{ loop.index }}</td>
-                    <td>{{ item.nomor_pengajuan }}</td>
+
+                    <td>
+                        <strong>{{ item.nomor_pengajuan }}</strong>
+                    </td>
+
                     <td>{{ item.nama }}</td>
+
                     <td>{{ item.nama_layanan }}</td>
-                    <td>{{ item.keputusan|replace('_', ' ')|title }}</td>
-                    <td>{{ item.catatan or '-' }}</td>
+
+                    <td>
+                        {% if keputusan == 'disetujui' %}
+                            <span class="decision-badge decision-approved">
+                                Disetujui
+                            </span>
+                        {% elif keputusan == 'ditolak' %}
+                            <span class="decision-badge decision-rejected">
+                                Ditolak
+                            </span>
+                        {% else %}
+                            <span class="decision-badge decision-other">
+                                {{ item.keputusan|replace('_', ' ')|title }}
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div class="history-note">
+                            {{ item.catatan or '-' }}
+                        </div>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+
     {% else %}
-        <p>Belum ada riwayat persetujuan.</p>
+
+    <div class="history-empty">
+        <h3>Belum Ada Riwayat</h3>
+        <p>
+            Belum ada pengajuan yang mendapatkan keputusan
+            dari Kepala Desa.
+        </p>
+    </div>
+
     {% endif %}
 
-    <br>
-    <a href="{{ url_for('dashboard') }}">Kembali ke Dashboard</a>
+    <a href="{{ url_for('dashboard') }}" class="history-back">
+        ← Kembali ke Dashboard
+    </a>
+
 </div>
+
 {% endblock %}

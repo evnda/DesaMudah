@@ -1,261 +1,398 @@
 
 {% extends 'base.html' %}
 
-{% block title %}Pengelolaan Pengajuan - Admin DesaMudah{% endblock %}
+{% block title %}Kelola Status Pengajuan - Admin DesaMudah{% endblock %}
 
 {% block content %}
 
-
 <style>
-    .pengajuan-container {
-        max-width: 1200px;
-        margin: 30px auto;
-        padding: 28px;
-        color: #304b38;
-    }
+.pengajuan-container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 10px 0 35px;
+    color: #304b38;
+}
 
+/* HEADER */
+.pengajuan-header {
+    background: linear-gradient(120deg, #244b3b, #39765a);
+    padding: 30px;
+    border-radius: 17px;
+    color: white;
+    margin-bottom: 22px;
+}
+
+.header-label {
+    display: inline-block;
+    background: rgba(255,255,255,.17);
+    color: white;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    margin-bottom: 12px;
+}
+
+.pengajuan-header h2 {
+    color: white;
+    margin: 0 0 9px;
+    font-size: 25px;
+}
+
+.pengajuan-header p {
+    color: #e1eee5;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* RINGKASAN */
+.summary-card {
+    background: white;
+    border: 1px solid #e4ece6;
+    border-radius: 13px;
+    padding: 20px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 4px 12px rgba(35,75,55,.04);
+}
+
+.summary-icon {
+    width: 49px;
+    height: 49px;
+    border-radius: 12px;
+    background: #e5f1e8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    flex-shrink: 0;
+}
+
+.summary-card small {
+    display: block;
+    color: #819087;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.summary-card strong {
+    color: #28573e;
+    font-size: 25px;
+}
+
+/* FILTER */
+.filter-section {
+    background: white;
+    border: 1px solid #e4ece6;
+    border-radius: 15px;
+    padding: 23px;
+    margin-bottom: 23px;
+}
+
+.section-heading {
+    margin-bottom: 16px;
+}
+
+.section-heading h3 {
+    color: #28573e;
+    margin: 0 0 6px;
+    font-size: 17px;
+}
+
+.section-heading p {
+    color: #829087;
+    font-size: 12px;
+    margin: 0;
+}
+
+.filter-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 15px;
+    border: 1px solid #e1eae3;
+    border-radius: 10px;
+    background: #f7faf7;
+    color: #45634a;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: .2s;
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+    background: #347451;
+    color: white;
+    border-color: #347451;
+}
+
+.filter-count {
+    background: #e3eee6;
+    color: #31583c;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+}
+
+.filter-btn.active .filter-count {
+    background: white;
+    color: #31583c;
+}
+
+/* DAFTAR */
+.list-section {
+    background: white;
+    border: 1px solid #e4ece6;
+    border-radius: 15px;
+    padding: 23px;
+    box-shadow: 0 4px 12px rgba(35,75,55,.04);
+}
+
+.list-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.list-heading h3 {
+    color: #28573e;
+    margin: 0 0 6px;
+    font-size: 18px;
+}
+
+.list-heading p {
+    color: #829087;
+    font-size: 12px;
+    margin: 0;
+}
+
+.total-label {
+    background: #eaf3ed;
+    color: #347451;
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* TABEL */
+.table-wrapper {
+    overflow-x: auto;
+    max-width: 100%;
+    border: 1px solid #e8eee9;
+    border-radius: 12px;
+}
+
+.pengajuan-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.pengajuan-table th {
+    background: #edf5ef;
+    color: #31583c;
+    padding: 16px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.pengajuan-table td {
+    padding: 16px;
+    border-bottom: 1px solid #edf1ed;
+    font-size: 12px;
+    color: #526354;
+    vertical-align: middle;
+}
+
+.pengajuan-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.pengajuan-table tbody tr:hover {
+    background: #f8fbf8;
+}
+
+.pengajuan-table td:nth-child(2) {
+    color: #31583c;
+    font-weight: 600;
+}
+
+/* BADGE STATUS */
+.status-badge {
+    display: inline-block;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-perlu_perbaikan {
+    background: #fff3d6;
+    color: #9a6b16;
+}
+
+.status-ditolak {
+    background: #fde2e4;
+    color: #b54755;
+}
+
+.status-selesai {
+    background: #e3f1e5;
+    color: #3f7548;
+}
+
+.status-menunggu_verifikasi {
+    background: #e5efff;
+    color: #426b9c;
+}
+
+.status-menunggu_persetujuan {
+    background: #eee8fa;
+    color: #7255a0;
+}
+
+.status-sedang_diproses {
+    background: #e0f2f1;
+    color: #36766f;
+}
+
+/* AKSI */
+.aksi-link {
+    display: inline-block;
+    padding: 9px 13px;
+    background: #e6f0e8;
+    color: #31583c;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: .2s;
+}
+
+.aksi-link:hover {
+    background: #347451;
+    color: white;
+}
+
+/* KOSONG */
+.empty-state {
+    text-align: center;
+    padding: 45px 20px;
+    color: #829087;
+    background: #f7faf7;
+    border: 1px dashed #d5e3d8;
+    border-radius: 12px;
+}
+
+.empty-icon {
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+.empty-state h3 {
+    color: #31583c;
+    margin: 0 0 8px;
+    font-size: 17px;
+}
+
+.empty-state p {
+    font-size: 12px;
+    margin: 0;
+}
+
+/* KEMBALI */
+.back-link {
+    display: inline-block;
+    margin-top: 22px;
+    color: #397052;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+}
+
+.back-link:hover {
+    color: #244b3b;
+}
+
+@media (max-width: 700px) {
     .pengajuan-header {
-        margin-bottom: 30px;
+        padding: 23px;
     }
 
     .pengajuan-header h2 {
-        color: #31583c;
-        margin: 0 0 8px;
-        font-size: 25px;
+        font-size: 21px;
     }
 
-    .pengajuan-header p {
-        color: #788675;
-        margin: 0;
-        line-height: 1.6;
-    }
-
-    /* Filter kategori */
-    .filter-section {
-        margin: 25px 0;
-    }
-
-    .filter-section h3 {
-        color: #31583c;
-        margin-bottom: 5px;
+    .filter-section,
+    .list-section {
+        padding: 17px;
     }
 
     .filter-buttons {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-top: 16px;
+        gap: 8px;
     }
 
     .filter-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 9px;
-        padding: 11px 15px;
-        border: 1px solid #dce7d8;
-        border-radius: 11px;
-        background: #fff;
-        color: #45634a;
-        text-decoration: none;
-        font-size: 13px;
-        font-weight: 600;
-        transition: .2s;
-    }
-
-    .filter-btn:hover,
-    .filter-btn.active {
-        background: #527b55;
-        color: white;
-        border-color: #527b55;
-    }
-
-    .filter-count {
-        background: #eaf1e4;
-        color: #31583c;
-        padding: 3px 8px;
-        border-radius: 20px;
+        padding: 9px 11px;
         font-size: 11px;
     }
 
-    .filter-btn.active .filter-count {
-        background: white;
-        color: #31583c;
-    }
-
-    /* Judul tabel */
     .list-heading {
-        margin-top: 30px;
-        margin-bottom: 18px;
+        align-items: flex-start;
+        flex-direction: column;
     }
-
-    .list-heading h3 {
-        color: #31583c;
-        margin: 0 0 7px;
-    }
-
-    .list-heading p {
-        color: #788675;
-        font-size: 13px;
-        margin: 0;
-    }
-
-    /* Tabel */
-    .table-wrapper {
-        overflow-x: auto;
-        margin-top: 15px;
-        border: 1px solid #e8eee4;
-        border-radius: 14px;
-        background: white;
-    }
-
-    .pengajuan-table {
-        width: 100%;
-        border-collapse: collapse;
-        min-width: 850px;
-    }
-
-    .pengajuan-table th {
-        background: #eaf1e4;
-        color: #31583c;
-        padding: 16px;
-        text-align: left;
-        font-size: 13px;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    .pengajuan-table td {
-        padding: 16px;
-        border-bottom: 1px solid #edf0e9;
-        font-size: 13px;
-        color: #526354;
-        vertical-align: middle;
-    }
-
-    .pengajuan-table tbody tr:last-child td {
-        border-bottom: none;
-    }
-
-    .pengajuan-table tbody tr:hover {
-        background: #fafcf8;
-    }
-
-    /* Badge status */
-    .status-badge {
-        display: inline-block;
-        padding: 7px 12px;
-        border-radius: 20px;
-        font-size: 11px;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    .status-perlu_perbaikan {
-        background: #fff3d6;
-        color: #9a6b16;
-    }
-
-    .status-ditolak {
-        background: #fde2e4;
-        color: #b54755;
-    }
-
-    .status-selesai {
-        background: #e3f1e5;
-        color: #3f7548;
-    }
-
-    .status-menunggu_verifikasi {
-        background: #e5efff;
-        color: #426b9c;
-    }
-
-    .status-menunggu_persetujuan {
-        background: #eee8fa;
-        color: #7255a0;
-    }
-
-    .status-sedang_diproses {
-        background: #e0f2f1;
-        color: #36766f;
-    }
-
-    /* Tombol aksi */
-    .aksi-link {
-        display: inline-block;
-        padding: 9px 13px;
-        background: #eaf1e4;
-        color: #31583c;
-        border-radius: 8px;
-        text-decoration: none;
-        font-size: 12px;
-        font-weight: 700;
-        white-space: nowrap;
-        transition: .2s;
-    }
-
-    .aksi-link:hover {
-        background: #527b55;
-        color: white;
-    }
-
-    /* Kondisi kosong */
-    .empty-state {
-        text-align: center;
-        padding: 45px 20px;
-        color: #788675;
-        background: #fafcf8;
-        border: 1px dashed #dce7d8;
-        border-radius: 14px;
-        margin-top: 20px;
-    }
-
-    .empty-state h3 {
-        color: #31583c;
-    }
-
-    .back-link {
-        display: inline-block;
-        margin-top: 25px;
-        color: #527b55;
-        text-decoration: none;
-        font-weight: 600;
-        font-size: 14px;
-    }
-
-    .back-link:hover {
-        color: #31583c;
-    }
-
-    @media (max-width: 600px) {
-        .pengajuan-container {
-            padding: 18px;
-        }
-
-        .pengajuan-header h2 {
-            font-size: 21px;
-        }
-
-        .filter-buttons {
-            gap: 8px;
-        }
-
-        .filter-btn {
-            font-size: 12px;
-            padding: 9px 11px;
-        }
-    }
+}
 </style>
 
 <div class="form-card pengajuan-container">
 
+    <!-- HEADER -->
     <div class="pengajuan-header">
-        <h2>Pengelolaan Pengajuan Masyarakat</h2>
-        <p>Kelola dan pantau seluruh pengajuan layanan masyarakat DesaMudah.</p>
+        <span class="header-label">PANEL ADMINISTRATOR</span>
+
+        <h2>Kelola Status Pengajuan</h2>
+
+        <p>
+            Kelola, pantau, dan tindak lanjuti seluruh pengajuan
+            layanan masyarakat DesaMudah.
+        </p>
     </div>
 
+    <!-- RINGKASAN -->
+    <div class="summary-card">
+        <div class="summary-icon">📋</div>
+
+        <div>
+            <small>Total Seluruh Pengajuan</small>
+            <strong>{{ jumlah_semua }}</strong>
+        </div>
+    </div>
+
+    <!-- FILTER STATUS -->
     <div class="filter-section">
-        <h3>Kategori Pengajuan</h3>
+
+        <div class="section-heading">
+            <h3>Filter Kategori Pengajuan</h3>
+            <p>Pilih kategori status untuk melihat pengajuan tertentu.</p>
+        </div>
 
         <div class="filter-buttons">
 
@@ -266,96 +403,129 @@
             </a>
 
             {% for kode, nama in daftar_status.items() %}
+
             <a href="{{ url_for('admin_pengajuan', status=kode) }}"
                class="filter-btn {% if status_filter == kode %}active{% endif %}">
                 {{ nama }}
                 <span class="filter-count">{{ jumlah_status[kode] }}</span>
             </a>
+
             {% endfor %}
 
         </div>
     </div>
 
-    <hr>
+    <!-- DAFTAR PENGAJUAN -->
+    <div class="list-section">
 
-    <div class="list-heading">
-    <h3>
-        {% if status_filter %}
-            {{ daftar_status[status_filter] }}
+        <div class="list-heading">
+
+            <div>
+                <h3>
+                    {% if status_filter %}
+                        {{ daftar_status[status_filter] }}
+                    {% else %}
+                        Semua Pengajuan
+                    {% endif %}
+                </h3>
+
+                <p>
+                    Daftar pengajuan masyarakat berdasarkan kategori yang dipilih.
+                </p>
+            </div>
+
+            <span class="total-label">
+                {{ pengajuan|length }} Pengajuan
+            </span>
+
+        </div>
+
+        {% if pengajuan %}
+
+        <div class="table-wrapper" role="region"
+             aria-label="Daftar pengajuan masyarakat" tabindex="0">
+
+            <table class="pengajuan-table">
+
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Nomor Pengajuan</th>
+                        <th>Nama Pemohon</th>
+                        <th>Layanan</th>
+                        <th>Tanggal</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in pengajuan %}
+
+                    <tr>
+                        <td>{{ loop.index }}</td>
+
+                        <td>{{ item.nomor_pengajuan }}</td>
+
+                        <td>{{ item.nama }}</td>
+
+                        <td>{{ item.nama_layanan }}</td>
+
+                        <td>
+                            {{ item.tanggal_pengajuan.strftime('%d-%m-%Y') if item.tanggal_pengajuan else '-' }}
+                        </td>
+
+                        <td>
+                            <span class="status-badge status-{{ item.status }}">
+                                {{ item.status.replace('_', ' ').title() }}
+                            </span>
+                        </td>
+
+                        <td>
+
+                            {% if item.status in ['menunggu_verifikasi', 'sedang_diproses'] %}
+
+                                <a class="aksi-link"
+                                   href="{{ url_for('detail_admin_pengajuan', id=item.id) }}">
+
+                                    {% if item.status == 'menunggu_verifikasi' %}
+                                        Periksa Pengajuan
+                                    {% else %}
+                                        Proses / Selesaikan
+                                    {% endif %}
+
+                                </a>
+
+                            {% else %}
+
+                                <a class="aksi-link"
+                                   href="{{ url_for('detail_status_pengajuan', id=item.id) }}">
+                                    Lihat Detail
+                                </a>
+
+                            {% endif %}
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+
         {% else %}
-            Semua Pengajuan
-        {% endif %}
-    </h3>
 
-    <p>
-        Menampilkan
-        <strong>{{ pengajuan|length }}</strong>
-        pengajuan pada kategori ini.
-    </p>
-</div>
-
-    <p>
-        Menampilkan
-        <strong>{{ pengajuan|length }}</strong>
-        pengajuan.
-    </p>
-
-    {% if pengajuan %}
-
-    <div class="table-wrapper">
-        <table class="pengajuan-table">
-            <thead>
-                <tr>
-                    <th>No.</th>
-                    <th>Nomor Pengajuan</th>
-                    <th>Nama Pemohon</th>
-                    <th>Layanan</th>
-                    <th>Tanggal</th>
-                    <th>Status</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for item in pengajuan %}
-                <tr>
-                    <td>{{ loop.index }}</td>
-                    <td>{{ item.nomor_pengajuan }}</td>
-                    <td>{{ item.nama }}</td>
-                    <td>{{ item.nama_layanan }}</td>
-                    <td>
-                        {{ item.tanggal_pengajuan.strftime('%d-%m-%Y') if item.tanggal_pengajuan else '-' }}
-                    </td>
-                    <td>
-                        <span class="status-badge status-{{ item.status }}">
-                            {{ item.status.replace('_', ' ').title() }}
-                        </span>
-                    </td>
-                    <td>
-                        {% if item.status == 'menunggu_verifikasi' %}
-                            <a class="aksi-link"
-                               href="{{ url_for('detail_admin_pengajuan', id=item.id) }}">
-                                Periksa Pengajuan
-                            </a>
-                        {% else %}
-                            <a class="aksi-link"
-                               href="{{ url_for('detail_status_pengajuan', id=item.id) }}">
-                                Lihat Detail
-                            </a>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-
-    {% else %}
         <div class="empty-state">
+            <div class="empty-icon">📂</div>
             <h3>Belum Ada Pengajuan</h3>
             <p>Belum terdapat pengajuan pada kategori ini.</p>
         </div>
-    {% endif %}
+
+        {% endif %}
+
+    </div>
 
     <a class="back-link" href="{{ url_for('dashboard') }}">
         ← Kembali ke Dashboard
